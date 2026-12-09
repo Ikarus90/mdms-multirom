@@ -1,0 +1,23 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependências
+        run: sudo apt-get update && sudo apt-get install -y clang lld python3-pil python3-numpy gcc
+      - name: Gera uma ROM de teste com o CLI
+        run: |
+          python3 - <<'PY'
+          open('a.bin','wb').write(b'\0'*0x100 + b'SEGA MEGA DRIVE ' + b'\0'*0x7FEF0)
+          PY
+          PYTHONPATH=app python3 -m mdms cli -o out.bin a.bin a.bin
+      - name: Musashi + ferramentas de teste
+        run: |
+          git clone --depth 1 https://github.com/kstenerud/Musashi harness/musashi
+          make -C harness dasm
+      - name: Recompila o menu e confere
+        run: |
+          sh menu/build.sh
+          cmp menu/menu.bin app/mdms/data/menu.bin

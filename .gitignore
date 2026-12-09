@@ -1,0 +1,31 @@
+__pycache__/
+*.pyc
+dist/
+*.AppImage
+*.AppImage.parte*
+# build products
+menu/menu.o
+menu/menu.s
+menu/menu_fixed.s
+menu/menu.sym
+harness/harness
+harness/dasm
+harness/musashi/
+harness/t1.*
+harness/*.ev
+harness/*.vram
+harness/*.cram
+harness/*.vsram
+harness/*.ram
+harness/*.psg
+harness/*.ym
+harness/*.regs
+harness/*.final
+# never commit game ROMs or console BIOS files
+*.bin
+!app/mdms/data/menu.bin
+!app/mdms/data/font.bin
+*.gen
+*.smd
+tmss.md
+app/mdms/data/presets/
