@@ -26,7 +26,7 @@ fundo animado, capas de 80×80 por jogo, música de menu, som de mover/confirmar
 ## Download
 
 * **Linux (AppImage v5):** em [`releases/linux-v5/`](releases/linux-v5/) (em partes de 8 MB; instruções no `LEIA-ME.md` da pasta).
-* **Windows:** ainda não disponível (veja a seção Windows abaixo).
+* **Windows:** [`releases/windows/MDMS-Windows.zip`](releases/windows/) — instruções em [docs/WINDOWS.md](docs/WINDOWS.md).
 
 ## Uso rápido
 
@@ -51,10 +51,9 @@ A ROM gerada funciona em Mega EverDrive e em emuladores com mapper SSF (ex.: Bla
 
 ## Windows
 
-**Ainda não há versão para Windows.** O código Python é portável e há adaptações no código (abertura do navegador, console UTF-8,
-curingas no CLI), mas o pacote/instalador **não foi gerado nem testado**. É uma ótima contribuição para quem quiser continuar o
-projeto: empacotar com PyInstaller ou Python embutido (veja o histórico do Git, commit "Adiciona versão para Windows", para um
-ponto de partida com scripts `.bat`/`.ps1`).
+Pacote em [`releases/windows/`](releases/windows/) e passo a passo em **[docs/WINDOWS.md](docs/WINDOWS.md)**. Ele roda o mesmo
+código Python (precisa do Python instalado) e **ainda não foi testado em um Windows real**. Ainda não há `.exe` único: é uma boa
+contribuição para quem quiser continuar o projeto.
 
 ## Estrutura do repositório
 
