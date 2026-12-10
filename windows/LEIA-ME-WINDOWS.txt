@@ -1,0 +1,19 @@
+MDMS - Criador de ROMs multi-jogos para Mega Drive (versão Windows)
+
+COMO USAR
+  1. Extraia a pasta MDMS do .zip para qualquer lugar (por exemplo, Documentos). Não rode de dentro do zip.
+  2. Dê dois cliques em MDMS.bat. A interface abre numa janela (usa Edge ou Chrome, se houver; senão, o navegador padrão).
+  3. Adicione os jogos, ajuste capas/fundo/sons, clique em "Gerar" e salve a ROM (N_in_1.bin).
+  Ao fechar a janela, o programa se encerra sozinho em ~20 segundos.
+
+LINHA DE COMANDO
+  mdms-cli.bat -o saida.bin jogo1.bin jogo2.bin --cover 1=capa.png --bg fundo.png
+  mdms-cli.bat --help      (curingas como *.bin funcionam)
+
+SE NÃO ABRIR
+  - Rode MDMS-console.bat: ele mostra as mensagens de erro.
+  - O antivírus/SmartScreen pode avisar sobre o python.exe da pasta: é o Python oficial embutido; permita a execução.
+  - Em campos de pasta use caminhos como C:\Users\Seu Nome\Imagens (barras normais também funcionam).
+
+NÃO INCLUI ROMs, BIOS nem áudio de terceiros. Use apenas jogos que você tem o direito de usar.
+Licença MIT (arquivo LICENSE).

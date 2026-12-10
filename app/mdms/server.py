@@ -176,13 +176,22 @@ def free_port():
     s = socket.socket(); s.bind(('127.0.0.1', 0)); port = s.getsockname()[1]; s.close(); return port
 
 
+def _browser_candidates():
+    """Chromium-family browsers, which can open the UI as a bare app window (--app=)."""
+    if os.name == 'nt':
+        roots = [os.environ.get(k) for k in ('ProgramFiles', 'ProgramFiles(x86)', 'LOCALAPPDATA')]
+        rel = [r'Microsoft\Edge\Application\msedge.exe', r'Google\Chrome\Application\chrome.exe',
+               r'BraveSoftware\Brave-Browser\Application\brave.exe', r'Chromium\Application\chrome.exe']
+        return [os.path.join(r, x) for x in rel for r in roots if r and os.path.exists(os.path.join(r, x))]
+    names = ('chromium', 'chromium-browser', 'google-chrome', 'google-chrome-stable', 'brave-browser', 'microsoft-edge')
+    return [e for e in (shutil.which(b) for b in names) if e]
+
+
 def open_browser(url):
-    for b in ('chromium', 'chromium-browser', 'google-chrome', 'google-chrome-stable', 'brave-browser', 'microsoft-edge'):
-        exe = shutil.which(b)
-        if exe:
-            try:
-                subprocess.Popen([exe, '--app=' + url, '--window-size=1280,860'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); return
-            except Exception: pass
+    for exe in _browser_candidates():
+        try:
+            subprocess.Popen([exe, '--app=' + url, '--window-size=1280,860'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); return
+        except Exception: pass
     webbrowser.open(url)
 
 

@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 dist/
+dist-windows/
 *.AppImage
 *.AppImage.parte*
 # build products
