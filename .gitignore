@@ -1,9 +1,8 @@
 __pycache__/
 *.pyc
 dist/
+/*.AppImage
 dist-windows/
-*.AppImage
-*.AppImage.parte*
 # build products
 menu/menu.o
 menu/menu.s

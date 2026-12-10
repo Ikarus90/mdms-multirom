@@ -23,6 +23,11 @@ fundo animado, capas de 80×80 por jogo, música de menu, som de mover/confirmar
 | **Gerar** | Baixa a ROM (`N_in_1.bin`) e mostra relatório (blocos usados, avisos). Também há **CLI** (`mdms cli`). |
 | **Compatibilidade de jogos** | Escritas em `$A130F1` (controle de SRAM, usado por Sonic & Knuckles / Sonic 3) são neutralizadas automaticamente, pois no mapper SSF esse registrador é a janela 0 (o menu). |
 
+## Download
+
+* **Linux (AppImage v5):** em [`releases/linux-v5/`](releases/linux-v5/) (em partes de 8 MB; instruções no `LEIA-ME.md` da pasta).
+* **Windows:** gere o pacote com a ação *windows* do GitHub (Actions → windows → Run workflow) ou com `windows\build_portable.ps1`.
+
 ## Uso rápido
 
 ```sh
@@ -88,6 +93,13 @@ Leia [docs/ARQUITETURA.md](docs/ARQUITETURA.md), [docs/FORMATO-ROM.md](docs/FORM
 * PCM/DAC dos VGMs é ignorado; música até ~64 KB testada.
 * O compilador LLVM 18 para m68k tem bugs conhecidos; `menu/build.sh` os contorna e **recusa** certos padrões (veja CONTRIBUTING).
 * AppImage depende de glibc ≥ 2.39.
+
+## Quer continuar o projeto?
+
+**Fique à vontade.** O projeto é livre (licença MIT): você pode fazer *fork*, corrigir, melhorar e publicar a sua versão, com ou sem
+avisar. Pull requests e issues são bem-vindos; o autor original não precisa aprovar nada para você seguir em frente com o seu fork.
+Boas frentes para quem quiser pegar: testes em hardware real, suporte a SRAM, ajustar a cascata ao 6-Pak, `MDMS.exe` único para
+Windows, app para macOS e novos formatos de capa/fundo. Veja [CONTRIBUTING.md](CONTRIBUTING.md) e os documentos em `docs/`.
 
 ## Aviso legal
 

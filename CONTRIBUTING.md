@@ -1,5 +1,7 @@
 # Como contribuir
 
+O projeto está aberto (MIT): qualquer pessoa pode continuar, fazer fork e publicar a própria versão. Contribuições de volta são bem-vindas, mas não obrigatórias.
+
 1. **Mexeu em `app/mdms`?** rode `PYTHONPATH=app python3 -m mdms cli -o /tmp/t.bin a.bin b.bin` com duas ROMs de teste e abra a
    interface (`PYTHONPATH=app python3 -m mdms`).
 2. **Mexeu em `menu/menu.c`?** é obrigatório:
