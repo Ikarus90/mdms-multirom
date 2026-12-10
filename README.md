@@ -26,7 +26,7 @@ fundo animado, capas de 80×80 por jogo, música de menu, som de mover/confirmar
 ## Download
 
 * **Linux (AppImage v5):** em [`releases/linux-v5/`](releases/linux-v5/) (em partes de 8 MB; instruções no `LEIA-ME.md` da pasta).
-* **Windows:** gere o pacote com a ação *windows* do GitHub (Actions → windows → Run workflow) ou com `windows\build_portable.ps1`.
+* **Windows:** ainda não disponível (veja a seção Windows abaixo).
 
 ## Uso rápido
 
@@ -51,23 +51,16 @@ A ROM gerada funciona em Mega EverDrive e em emuladores com mapper SSF (ex.: Bla
 
 ## Windows
 
-Há uma versão para **Windows 10/11 (64 bits)**, com o mesmo código Python (só o abridor de janela, a saída do console e os
-curingas do `cmd` foram adaptados):
-
-* **Pacote portátil** (`MDMS-windows-x64.zip`): extraia e dê dois cliques em `MDMS.bat`. Traz Python, Pillow e numpy embutidos;
-  não instala nada. Linha de comando: `mdms-cli.bat`. Detalhes em [windows/LEIA-ME-WINDOWS.txt](windows/LEIA-ME-WINDOWS.txt).
-* **Gerar o zip:** rode `windows\build_portable.ps1` num Windows (ou use a ação *windows* do GitHub, que publica o zip como artefato/release).
-* **Rodar do código:** com Python instalado, `windows\run_from_source.bat`.
-
-O menu da ROM já vem compilado (`app/mdms/data/menu.bin`); só quem for alterar `menu/menu.c` precisa de Linux (clang m68k).
-A versão Windows **ainda não foi testada em uma máquina Windows real** pelo autor desta geração de código; relate problemas.
+**Ainda não há versão para Windows.** O código Python é portável e há adaptações no código (abertura do navegador, console UTF-8,
+curingas no CLI), mas o pacote/instalador **não foi gerado nem testado**. É uma ótima contribuição para quem quiser continuar o
+projeto: empacotar com PyInstaller ou Python embutido (veja o histórico do Git, commit "Adiciona versão para Windows", para um
+ponto de partida com scripts `.bat`/`.ps1`).
 
 ## Estrutura do repositório
 
 ```
 app/mdms/        aplicativo Python (gfx, vgmconv, builder, project, preview, server, cli, static/index.html)
 app/packaging/   script e arquivos do AppImage (Linux)
-windows/         pacote portátil para Windows (scripts .bat/.ps1)
 app/tools/       utilitários (ex.: bakefont.py gera a fonte do menu)
 menu/            código do menu em C para 68000 + toolchain própria (build.sh, ccfix.py, mklink.py, hazard.py)
 harness/         emulador de teste (Musashi + modelo de VDP/mapper/YM/PSG/DMA/TMSS), render e comparação de áudio

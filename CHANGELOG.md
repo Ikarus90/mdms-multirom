@@ -1,7 +1,5 @@
 # Changelog
 
-## Windows
-* Pacote portátil para Windows 64 bits (`windows/`), abertura via Edge/Chrome, console UTF-8 e curingas no CLI.
 
 ## 5
 * Neutraliza escritas em `$A130F1` dos jogos (S&K/Sonic 3), que remapeavam o menu no mapper SSF.
