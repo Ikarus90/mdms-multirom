@@ -6,6 +6,7 @@
 <title>MDMS - Criador de ROM Multi-Jogos</title>
 <style>
 [hidden]{display:none!important}
+.web .desktoponly{display:none!important}
 :root{--bg:#10131a;--card:#181d28;--line:#2a3142;--fg:#e8ecf4;--mut:#93a0b8;--acc:#ffc400;--ok:#3ddc84;--bad:#ff6b6b;--in:#0e1118}
 @media (prefers-color-scheme: light){:root{--bg:#f2f4f8;--card:#fff;--line:#d5dae5;--fg:#161b26;--mut:#5b667c;--acc:#b07d00;--in:#f7f8fb}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
@@ -82,7 +83,7 @@ ul{margin:6px 0 0 18px;padding:0}
     <div id="cvact" hidden>
       <h3 style="margin:12px 0 6px;font-size:14px">Salvar a imagem convertida</h3>
       <div class="row"><a class="btn" id="cvdl" href="#" download="capa_80x80.png">⬇ Baixar PNG</a>
-        <input type="text" id="cvpath" placeholder="ou salvar em uma pasta (ex.: ~/Imagens)" class="grow"><button id="cvsave">Salvar na pasta</button></div>
+        <input type="text" id="cvpath" placeholder="ou salvar em uma pasta (ex.: ~/Imagens)" class="grow desktoponly"><button id="cvsave" class="desktoponly">Salvar na pasta</button></div>
       <h3 style="margin:12px 0 6px;font-size:14px">Aplicar na ROM (sem salvar no computador)</h3>
       <div class="row" id="cvapply-cover"><select id="cvgame" class="grow"></select><button class="pri" id="cvapply">Usar como capa deste jogo</button></div>
       <div class="row" id="cvapply-bg" hidden><button class="pri" id="cvapplybg">Usar como fundo do menu</button></div>
@@ -94,7 +95,7 @@ ul{margin:6px 0 0 18px;padding:0}
     <div class="row"><button class="pri" id="build">Gerar ROM</button><span id="bstat" class="mut"></span></div>
     <div id="report"></div>
     <div class="row" id="dlrow" hidden><a class="btn" id="dl" href="/api/rom">⬇ Baixar ROM</a>
-      <input type="text" id="savepath" placeholder="ou salvar em uma pasta (ex.: ~/Roms)" class="grow"><button id="savebtn">Salvar</button></div>
+      <input type="text" id="savepath" placeholder="ou salvar em uma pasta (ex.: ~/Roms)" class="grow desktoponly"><button id="savebtn" class="desktoponly">Salvar</button></div>
   </section>
 </div>
 
@@ -110,6 +111,10 @@ ul{margin:6px 0 0 18px;padding:0}
 const $=s=>document.querySelector(s); let S=null, sel=0, busy=0;
 const api=async(path,opt={})=>{const r=await fetch(path,opt); if(!r.ok){let m='erro';try{m=(await r.json()).error}catch(e){} throw new Error(m)} return r};
 const post=async(path,body)=>{const r=await api(path,{method:'POST',body}); return r};
+// images come through api() (works with the local server and with the in-browser Python build)
+async function setImg(el,path){try{const r=await api(path);const u=URL.createObjectURL(await r.blob());if(el._u)URL.revokeObjectURL(el._u);el._u=u;el.src=u}catch(e){}}
+async function saveAs(path,fallback){const r=await api(path);const m=/filename="([^"]+)"/.exec(r.headers.get('Content-Disposition')||'');
+  const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download=m?m[1]:fallback;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
 const fmt=n=>n>=1048576?(n/1048576).toFixed(2)+' MB':Math.round(n/1024)+' KB';
 async function load(){S=await (await api('/api/state')).json(); render()}
 function render(){
@@ -123,7 +128,7 @@ function render(){
   if(!S.games.length) g.innerHTML='<div class="mut" style="padding:10px 0">Nenhum jogo ainda.</div>';
   S.games.forEach((x,i)=>{
     const d=document.createElement('div'); d.className='game';
-    d.innerHTML=`<img src="/api/img/cover/${x.id}.png?${Date.now()}" title="capa atual (como aparece no Mega Drive)">
+    d.innerHTML=`<img data-src="/api/img/cover/${x.id}.png" title="capa atual (como aparece no Mega Drive)">
     <div><input type="text" value="${x.name.replace(/"/g,'&quot;')}" maxlength="35" style="width:100%" data-name="${x.id}">
       <div class="mut">${x.filename} · ${fmt(x.size)} · ${x.blocks} bloco(s) ${x.notes.map(n=>'<span class="warn">· '+n+'</span>').join('')}</div>
       <div class="row"><button class="sm" data-cov="${x.id}">${x.has_cover?'trocar capa':'adicionar capa'}…</button>
@@ -144,7 +149,7 @@ function render(){
     d.innerHTML=`<b style="width:140px">${names[k]}</b><select data-asrc="${k}"><option value="preset">${S.presets[k]}</option><option value="custom">Meu arquivo VGM</option><option value="none">Nenhum</option></select>
     <button class="sm" data-aup="${k}">escolher .vgm…</button>${k=='music'?`<label><input type="checkbox" data-aloop="1" ${v.loop?'checked':''}> repetir</label>`:''}
     <span class="mut">${v.source=='custom'?v.name:''}</span>`; a.appendChild(d); d.querySelector('select').value=v.source;}
-  $('#screen').src='/api/img/screen.png?sel='+sel+'&t='+Date.now();$('#selv').textContent=(S.games.length? (sel%S.games.length)+1:0);
+  setImg($('#screen'),'/api/img/screen.png?sel='+sel);document.querySelectorAll('img[data-src]').forEach(im=>setImg(im,im.dataset.src));$('#selv').textContent=(S.games.length? (sel%S.games.length)+1:0);
   if(S.report) showReport(S.report); $('#dlrow').hidden=!S.has_rom;
 }
 function showReport(r){
@@ -157,7 +162,8 @@ function pick(accept,cb,multi){const i=document.createElement('input');i.type='f
 async function addRoms(files){for(const f of files){try{await post('/api/game?filename='+encodeURIComponent(f.name),f)}catch(e){alert(f.name+': '+e.message)}} await load()}
 document.addEventListener('click',async e=>{
   const t=e.target; try{
-  if(t.id=='addrom') $('#romfile').click();
+  if(t.id=='dl'){e.preventDefault();await saveAs('/api/rom','rom.bin')}
+  else if(t.id=='addrom') $('#romfile').click();
   else if(t.dataset.cov) pick('image/*',async fs=>{const id=t.dataset.cov;const m=t.parentElement.querySelector('select').value;const d=t.parentElement.querySelector('input').checked?1:0;S=await (await post(`/api/game/${id}/cover?mode=${m}&dither=${d}`,fs[0])).json();render()});
   else if(t.dataset.covx){S=await (await post(`/api/game/${t.dataset.covx}/cover_clear`)).json();render()}
   else if(t.dataset.del){S=await (await post(`/api/game/${t.dataset.del}/delete`)).json();sel=0;render()}
@@ -203,7 +209,7 @@ async function cvRun(){
   CV.blob=await r.blob();const im=$('#cvimg');im.hidden=false;im.src=URL.createObjectURL(CV.blob);im.style.width=(k=='cover'?240:480)+'px';
   $('#cvdl').href=im.src;cvKindUI();cvFillGames();$('#cvact').hidden=false;$('#cvmsg').textContent=''}
 function bgq(){return `mode=${$('#bgtype').value}&size=${$('#bgsize').value}&fit=${$('#bgfit').value}&dim=${$('#dim').value/100}&scroll_x=${$('#sx').value||0}&scroll_y=${$('#sy').value||0}&dither=${$('#bgdither').checked?1:0}`}
-setInterval(()=>fetch('/api/ping').catch(()=>{}),5000);load();
+if(!window.MDMS_WEB)setInterval(()=>fetch('/api/ping').catch(()=>{}),5000);load();
 </script>
 </body>
 </html>

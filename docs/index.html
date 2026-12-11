@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MDMS - Criador de ROM Multi-Jogos</title>
+<style>
+[hidden]{display:none!important}
+.web .desktoponly{display:none!important}
+:root{--bg:#10131a;--card:#181d28;--line:#2a3142;--fg:#e8ecf4;--mut:#93a0b8;--acc:#ffc400;--ok:#3ddc84;--bad:#ff6b6b;--in:#0e1118}
+@media (prefers-color-scheme: light){:root{--bg:#f2f4f8;--card:#fff;--line:#d5dae5;--fg:#161b26;--mut:#5b667c;--acc:#b07d00;--in:#f7f8fb}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--card)}
+header h1{font-size:17px;margin:0}header small{color:var(--mut)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 680px;gap:18px;padding:18px 20px;max-width:1500px;margin:auto}
+@media(max-width:1250px){main{grid-template-columns:1fr}.side{position:static!important}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:14px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.06em;color:var(--acc)}
+.side{position:sticky;top:14px;align-self:start}
+.side img.scr{width:100%;image-rendering:pixelated;border-radius:6px;border:1px solid var(--line);background:#000}
+button,.btn{background:var(--in);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit}
+button:hover,.btn:hover{border-color:var(--acc)}button.pri{background:var(--acc);color:#111;border-color:var(--acc);font-weight:600}
+button.sm{padding:2px 8px}input[type=text],select,input[type=number]{background:var(--in);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;font:inherit;max-width:100%}
+input[type=color]{width:38px;height:28px;padding:0;border:1px solid var(--line);border-radius:6px;background:none}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}.grow{flex:1}
+.mut{color:var(--mut)}.warn{color:var(--acc)}.err{color:var(--bad)}.ok{color:var(--ok)}
+.game{display:grid;grid-template-columns:84px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.game:first-of-type{border-top:0}.game img{width:80px;height:80px;image-rendering:pixelated;border-radius:4px;border:1px solid var(--line);background:#000}
+.bar{height:10px;background:var(--in);border-radius:6px;border:1px solid var(--line);overflow:hidden}.bar>div{height:100%;background:var(--ok)}
+.spec{background:var(--in);border:1px dashed var(--line);border-radius:8px;padding:10px 12px}.spec b{color:var(--acc)}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--mut)}.drop.on{border-color:var(--acc);color:var(--fg)}
+label{color:var(--mut)}.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button.on{background:var(--acc);color:#111}
+.conv img{max-width:100%;image-rendering:pixelated;border:1px solid var(--line);border-radius:4px;background:#000}
+ul{margin:6px 0 0 18px;padding:0}
+</style>
+<script src="web.js"></script>
+</head>
+<body>
+<div style="background:#1c2330;color:#cfd6e4;font:13px system-ui,sans-serif;padding:6px 14px;text-align:center">Versão no navegador: seus jogos e imagens ficam no seu computador, nada é enviado a nenhum servidor. <a style="color:#8fb4ff" href="https://github.com/Ikarus90/mdms-multirom">código-fonte</a></div>
+<header><h1>MDMS · Criador de ROM Multi-Jogos para Mega Drive</h1><small>menu próprio · mapper SSF (Mega EverDrive e compatíveis) · capas, fundo, música e sons</small></header>
+<main>
+<div>
+  <section class="card"><h2>1 · Jogos</h2>
+    <div class="drop" id="drop">Arraste as ROMs (.bin .md .gen .smd) aqui ou <button id="addrom">escolher arquivos</button></div>
+    <input type="file" id="romfile" multiple accept=".bin,.md,.gen,.smd" hidden>
+    <div class="row"><div class="grow"><div class="bar"><div id="capbar" style="width:0"></div></div></div><span id="captxt" class="mut"></span></div>
+    <div id="games"></div>
+    <div class="spec" style="margin-top:10px"><b>Capa de cada jogo:</b> <b id="s_cw"></b>×<b id="s_ch"></b> pixels (10×10 tiles), imagem indexada de <b>15 cores</b> + transparente (paleta de 9 bits do Mega Drive), ≈ <span id="s_cb"></span> bytes por capa na ROM.
+      Aceita <span id="s_fmt"></span> de qualquer tamanho — o programa recorta/ajusta/converte sozinho. Sem capa, é gerada uma capa com o nome do jogo.</div>
+    <div class="row"><label><input type="checkbox" id="mirror"> espelhar ROMs pequenas (&lt;512 KB, tamanho potência de 2) até preencher o bloco</label></div>
+  </section>
+
+  <section class="card"><h2>2 · Visual do menu</h2>
+    <div class="row"><label>Fundo:</label>
+      <select id="bgmode"><option value="default">Padrão (losangos azuis)</option><option value="custom">Minha imagem</option><option value="none">Sem fundo (cor lisa)</option></select>
+      <button id="bgup">escolher imagem…</button><input type="file" id="bgfile" accept="image/*" hidden></div>
+    <div id="bgopts">
+      <div class="row"><label>Tipo:</label><select id="bgtype"><option value="pattern">Padrão repetido (rola na tela)</option><option value="full">Imagem de tela inteira (320×224)</option></select>
+        <label>Tamanho do padrão:</label><select id="bgsize"><option>8</option><option>16</option><option selected>32</option><option>64</option></select>
+        <label>Ajuste:</label><select id="bgfit"><option value="crop">cortar</option><option value="fit">caber (bordas)</option><option value="stretch">esticar</option></select></div>
+      <div class="row"><label>Escurecer: <span id="dimv">0</span>%</label><input type="range" id="dim" min="0" max="80" value="0">
+        <label>Rolagem X</label><input type="number" id="sx" min="-32" max="32" style="width:64px"><label>Y</label><input type="number" id="sy" min="-32" max="32" style="width:64px">
+        <label><input type="checkbox" id="bgdither"> dither</label></div>
+      <div class="spec">Fundo: até <b id="s_bc"></b> cores (+4 reservadas ao texto) · <b>padrão</b>: 8/16/32/64 px quadrado, repetido e animado · <b>tela inteira</b>: <b id="s_sw"></b>×<b id="s_sh"></b> px, máx. <b id="s_bt"></b> tiles únicos (tiles parecidos são fundidos automaticamente). Dica: use "Escurecer" para o texto continuar legível.</div>
+    </div>
+    <div class="row" style="margin-top:12px"><label>Título</label><input type="text" id="t_title" maxlength="39" class="grow">
+      <label>Aperte</label><input type="text" id="t_press" maxlength="39"></div>
+    <div class="row"><label>Ajuda 1</label><input type="text" id="t_help1" maxlength="39" class="grow"><label>Ajuda 2</label><input type="text" id="t_help2" maxlength="39" class="grow"></div>
+    <div class="row"><label>Rodapé</label><input type="text" id="t_footer" maxlength="39" class="grow"></div>
+    <div class="row"><label>Cores:</label>
+      texto <input type="color" id="c_text"> destaque <input type="color" id="c_accent"> pulso A <input type="color" id="c_pulse1"> pulso B <input type="color" id="c_pulse2"> sombra <input type="color" id="c_shadow"></div>
+    <div class="mut">Só letras A–Z, números e pontuação básica (acentos são removidos).</div>
+  </section>
+
+  <section class="card"><h2>3 · Música e sons</h2>
+    <div id="audio"></div>
+    <div class="mut">Formato: <b>.vgm / .vgz</b> (VGM do Mega Drive: YM2612 + SN76489). A música toca em loop no menu; o som de mover toca a cada troca de jogo e o de confirmar ao iniciar. Os "estilo 6-Pak" vêm da análise da ROM 6-Pak (direitos da Sega) — troque por VGMs seus se for distribuir.</div>
+  </section>
+
+  <section class="card conv"><h2>Conversor de imagens</h2>
+    <div class="row"><select id="cvkind"><option value="cover">Capa (80×80)</option><option value="bg-pattern">Fundo — padrão repetido</option><option value="bg-full">Fundo — tela inteira 320×224</option></select>
+      <select id="cvfit"><option value="crop">cortar</option><option value="fit">caber</option><option value="stretch">esticar</option></select>
+      <label><input type="checkbox" id="cvdither"> dither</label><button id="cvbtn">escolher imagem…</button><input type="file" id="cvfile" accept="image/*" hidden></div>
+    <div class="row"><img id="cvimg" hidden><div><div id="cvinfo" class="mut">Converte qualquer imagem para exatamente o formato aceito pela ROM e mostra como ficará no Mega Drive. Depois você pode salvar o PNG convertido ou aplicá-lo direto a um jogo / ao fundo da ROM.</div></div></div>
+    <div id="cvact" hidden>
+      <h3 style="margin:12px 0 6px;font-size:14px">Salvar a imagem convertida</h3>
+      <div class="row"><a class="btn" id="cvdl" href="#" download="capa_80x80.png">⬇ Baixar PNG</a>
+        <input type="text" id="cvpath" placeholder="ou salvar em uma pasta (ex.: ~/Imagens)" class="grow desktoponly"><button id="cvsave" class="desktoponly">Salvar na pasta</button></div>
+      <h3 style="margin:12px 0 6px;font-size:14px">Aplicar na ROM (sem salvar no computador)</h3>
+      <div class="row" id="cvapply-cover"><select id="cvgame" class="grow"></select><button class="pri" id="cvapply">Usar como capa deste jogo</button></div>
+      <div class="row" id="cvapply-bg" hidden><button class="pri" id="cvapplybg">Usar como fundo do menu</button></div>
+      <div id="cvmsg" class="mut"></div>
+    </div>
+  </section>
+
+  <section class="card"><h2>4 · Gerar</h2>
+    <div class="row"><button class="pri" id="build">Gerar ROM</button><span id="bstat" class="mut"></span></div>
+    <div id="report"></div>
+    <div class="row" id="dlrow" hidden><a class="btn" id="dl" href="/api/rom">⬇ Baixar ROM</a>
+      <input type="text" id="savepath" placeholder="ou salvar em uma pasta (ex.: ~/Roms)" class="grow desktoponly"><button id="savebtn" class="desktoponly">Salvar</button></div>
+  </section>
+</div>
+
+<div class="side">
+  <section class="card"><h2>Pré-visualização do menu</h2>
+    <img class="scr" id="screen" alt="preview">
+    <div class="row"><button id="prev">◀</button><span class="mut">jogo na seleção: <b id="selv">1</b></span><button id="next">▶</button>
+      <span class="mut grow" style="text-align:right">aproximação do que a ROM mostra</span></div>
+  </section>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s); let S=null, sel=0, busy=0;
+const api=async(path,opt={})=>{const r=await fetch(path,opt); if(!r.ok){let m='erro';try{m=(await r.json()).error}catch(e){} throw new Error(m)} return r};
+const post=async(path,body)=>{const r=await api(path,{method:'POST',body}); return r};
+// images come through api() (works with the local server and with the in-browser Python build)
+async function setImg(el,path){try{const r=await api(path);const u=URL.createObjectURL(await r.blob());if(el._u)URL.revokeObjectURL(el._u);el._u=u;el.src=u}catch(e){}}
+async function saveAs(path,fallback){const r=await api(path);const m=/filename="([^"]+)"/.exec(r.headers.get('Content-Disposition')||'');
+  const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download=m?m[1]:fallback;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+const fmt=n=>n>=1048576?(n/1048576).toFixed(2)+' MB':Math.round(n/1024)+' KB';
+async function load(){S=await (await api('/api/state')).json(); render()}
+function render(){
+  const sp=S.spec;
+  $('#s_cw').textContent=sp.cover_w;$('#s_ch').textContent=sp.cover_h;$('#s_cb').textContent=sp.cover_bytes;$('#s_fmt').textContent=sp.formats.map(x=>'.'+x).join(' ');
+  $('#s_bc').textContent=sp.bg_colors;$('#s_sw').textContent=sp.screen_w;$('#s_sh').textContent=sp.screen_h;$('#s_bt').textContent=sp.bg_max_tiles;
+  $('#capbar').style.width=(100*S.blocks_used/S.blocks_max)+'%';
+  $('#captxt').textContent=S.blocks_used+' / '+S.blocks_max+' blocos de 512 KB ('+fmt(S.blocks_used*524288)+' de '+fmt(S.blocks_max*524288)+')';
+  $('#mirror').checked=S.mirror_small;
+  const g=$('#games'); g.innerHTML='';
+  if(!S.games.length) g.innerHTML='<div class="mut" style="padding:10px 0">Nenhum jogo ainda.</div>';
+  S.games.forEach((x,i)=>{
+    const d=document.createElement('div'); d.className='game';
+    d.innerHTML=`<img data-src="/api/img/cover/${x.id}.png" title="capa atual (como aparece no Mega Drive)">
+    <div><input type="text" value="${x.name.replace(/"/g,'&quot;')}" maxlength="35" style="width:100%" data-name="${x.id}">
+      <div class="mut">${x.filename} · ${fmt(x.size)} · ${x.blocks} bloco(s) ${x.notes.map(n=>'<span class="warn">· '+n+'</span>').join('')}</div>
+      <div class="row"><button class="sm" data-cov="${x.id}">${x.has_cover?'trocar capa':'adicionar capa'}…</button>
+        <select data-covmode="${x.id}" class="sm"><option value="crop">cortar</option><option value="fit">caber</option><option value="stretch">esticar</option></select>
+        <label><input type="checkbox" data-covd="${x.id}" ${x.cover_dither?'checked':''}> dither</label>
+        ${x.has_cover?`<button class="sm" data-covx="${x.id}">remover capa</button>`:''}</div></div>
+    <div><button class="sm" data-mv="${x.id}|-1" ${i==0?'disabled':''}>▲</button> <button class="sm" data-mv="${x.id}|1" ${i==S.games.length-1?'disabled':''}>▼</button> <button class="sm" data-del="${x.id}">✕</button></div>`;
+    g.appendChild(d); d.querySelector('[data-covmode]').value=x.cover_mode;
+  });
+  $('#bgmode').value=S.bg_mode; $('#bgopts').style.display=S.bg_mode=='none'?'none':'block';
+  $('#bgtype').value=S.bg.mode;$('#bgsize').value=S.bg.size;$('#bgfit').value=S.bg.fit;$('#dim').value=Math.round(S.bg.dim*100);$('#dimv').textContent=Math.round(S.bg.dim*100);
+  $('#sx').value=S.bg.scroll_x;$('#sy').value=S.bg.scroll_y;$('#bgdither').checked=S.bg.dither;
+  for(const k of ['title','press','help1','help2','footer']) $('#t_'+k).value=S.text[k];
+  for(const k of ['text','accent','pulse1','pulse2','shadow']) $('#c_'+k).value=S.colors[k];
+  const a=$('#audio'); a.innerHTML='';
+  const names={music:'Música do menu',move:'Som ao mover',confirm:'Som ao confirmar'};
+  for(const k of ['music','move','confirm']){const v=S.audio[k]; const d=document.createElement('div'); d.className='row';
+    d.innerHTML=`<b style="width:140px">${names[k]}</b><select data-asrc="${k}"><option value="preset">${S.presets[k]}</option><option value="custom">Meu arquivo VGM</option><option value="none">Nenhum</option></select>
+    <button class="sm" data-aup="${k}">escolher .vgm…</button>${k=='music'?`<label><input type="checkbox" data-aloop="1" ${v.loop?'checked':''}> repetir</label>`:''}
+    <span class="mut">${v.source=='custom'?v.name:''}</span>`; a.appendChild(d); d.querySelector('select').value=v.source;}
+  setImg($('#screen'),'/api/img/screen.png?sel='+sel);document.querySelectorAll('img[data-src]').forEach(im=>setImg(im,im.dataset.src));$('#selv').textContent=(S.games.length? (sel%S.games.length)+1:0);
+  if(S.report) showReport(S.report); $('#dlrow').hidden=!S.has_rom;
+}
+function showReport(r){
+  let h=`<div class="${r.warnings.length?'warn':'ok'}">ROM gerada: <b>${fmt(r.total_bytes)}</b> · ${r.blocks_used}/${r.blocks_max} blocos · recursos do menu ${fmt(r.menu_assets_bytes)} de 512 KB${r.music?' · música '+r.music.seconds+'s ('+fmt(r.music.bytes)+')':''}</div><ul>`;
+  r.games.forEach(g=>h+=`<li>${g.name} — bloco ${g.start}, ${g.blocks} bloco(s), ${fmt(g.size)}</li>`); h+='</ul>';
+  if(r.warnings.length) h+='<div class="warn">Avisos:<ul>'+r.warnings.map(w=>'<li>'+w+'</li>').join('')+'</ul></div>';
+  $('#report').innerHTML=h;
+}
+function pick(accept,cb,multi){const i=document.createElement('input');i.type='file';i.accept=accept;i.multiple=!!multi;i.onchange=()=>cb(i.files);i.click()}
+async function addRoms(files){for(const f of files){try{await post('/api/game?filename='+encodeURIComponent(f.name),f)}catch(e){alert(f.name+': '+e.message)}} await load()}
+document.addEventListener('click',async e=>{
+  const t=e.target; try{
+  if(t.id=='dl'){e.preventDefault();await saveAs('/api/rom','rom.bin')}
+  else if(t.id=='addrom') $('#romfile').click();
+  else if(t.dataset.cov) pick('image/*',async fs=>{const id=t.dataset.cov;const m=t.parentElement.querySelector('select').value;const d=t.parentElement.querySelector('input').checked?1:0;S=await (await post(`/api/game/${id}/cover?mode=${m}&dither=${d}`,fs[0])).json();render()});
+  else if(t.dataset.covx){S=await (await post(`/api/game/${t.dataset.covx}/cover_clear`)).json();render()}
+  else if(t.dataset.del){S=await (await post(`/api/game/${t.dataset.del}/delete`)).json();sel=0;render()}
+  else if(t.dataset.mv){const [id,d]=t.dataset.mv.split('|');S=await (await post(`/api/game/${id}/move?d=${d}`)).json();render()}
+  else if(t.id=='bgup') $('#bgfile').click();
+  else if(t.dataset.aup) pick('.vgm,.vgz',async fs=>{const k=t.dataset.aup;try{S=await (await post(`/api/audio/${k}?source=custom&filename=${encodeURIComponent(fs[0].name)}`,fs[0])).json();render()}catch(e){alert(e.message)}});
+  else if(t.id=='prev'){sel=Math.max(0,sel-1);render()} else if(t.id=='next'){sel++;render()}
+  else if(t.id=='cvbtn') $('#cvfile').click();
+  else if(t.id=='cvsave'){const r=await (await api('/api/save_file?path='+encodeURIComponent($('#cvpath').value)+'&name='+encodeURIComponent(cvName()),{method:'POST',body:CV.blob})).json();$('#cvmsg').textContent='Salvo em '+r.saved}
+  else if(t.id=='cvapply'){const id=$('#cvgame').value;if(id===''){alert('Adicione um jogo primeiro.');return}
+    S=await (await post(`/api/game/${id}/cover?mode=${$('#cvfit').value}&dither=${$('#cvdither').checked?1:0}`,CV.file)).json();render();$('#cvmsg').textContent='Capa aplicada ao jogo "'+S.games.find(g=>g.id==id).name+'" (veja na lista e na pré-visualização).'}
+  else if(t.id=='cvapplybg'){const full=$('#cvkind').value=='bg-full';
+    S=await (await post(`/api/bg?mode=${full?'full':'pattern'}&fit=${$('#cvfit').value}&dither=${$('#cvdither').checked?1:0}`,CV.file)).json();render();$('#cvmsg').textContent='Fundo aplicado ao menu da ROM.'}
+  else if(t.id=='build'){$('#bstat').textContent='gerando…';try{S=await (await post('/api/build')).json();$('#bstat').textContent='';render()}catch(e){$('#bstat').innerHTML='<span class="err">'+e.message+'</span>'}}
+  else if(t.id=='savebtn'){try{const r=await (await api('/api/save',{method:'POST',body:JSON.stringify({path:$('#savepath').value})})).json();alert('Salvo em '+r.saved)}catch(e){alert(e.message)}}
+  }catch(err){alert(err.message)}});
+$('#romfile').onchange=e=>addRoms(e.target.files);
+const drop=$('#drop');['dragover','dragenter'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('on')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('on')}));drop.addEventListener('drop',e=>addRoms(e.dataTransfer.files));
+document.addEventListener('change',async e=>{const t=e.target;try{
+  if(t.dataset.name!==undefined){await post(`/api/game/${t.dataset.name}/name`,t.value);await load()}
+  else if(t.dataset.covmode||t.dataset.covd){const id=t.dataset.covmode||t.dataset.covd;const row=t.closest('.row');const m=row.querySelector('select').value;const d=row.querySelector('input').checked?1:0;S=await (await post(`/api/game/${id}/cover?mode=${m}&dither=${d}`)).json();render()}
+  else if(t.dataset.asrc){const k=t.dataset.asrc;if(t.value=='custom'){pick('.vgm,.vgz',async fs=>{S=await (await post(`/api/audio/${k}?source=custom&filename=${encodeURIComponent(fs[0].name)}`,fs[0])).json();render()});}else{S=await (await post(`/api/audio/${k}?source=${t.value}`)).json();render()}}
+  else if(t.dataset.aloop){S=await (await post(`/api/audio/music?loop=${t.checked?1:0}`)).json();render()}
+  else if(t.id=='mirror'){S=await (await post('/api/settings',JSON.stringify({mirror_small:t.checked}))).json();render()}
+  else if(t.id=='bgfile'){const q=bgq();S=await (await post('/api/bg?'+q,t.files[0])).json();render()}
+  else if(t.id=='bgmode'){S=await (await post('/api/bg?bg_mode='+t.value)).json();if(t.value=='custom'&&!S.bg_has_image)$('#bgfile').click();render()}
+  else if(['bgtype','bgsize','bgfit','sx','sy','bgdither'].includes(t.id)||t.id=='dim'){S=await (await post('/api/bg?'+bgq())).json();render()}
+  else if(t.id.startsWith('c_')){S=await (await post('/api/settings',JSON.stringify({colors:{[t.id.slice(2)]:t.value}}))).json();render()}
+  else if(t.id.startsWith('t_')){S=await (await post('/api/settings',JSON.stringify({text:{[t.id.slice(2)]:t.value}}))).json();render()}
+  else if(t.id=='cvfile'){CV.file=t.files[0];await cvRun()}
+  else if(['cvkind','cvfit','cvdither'].includes(t.id)){if(CV.file)await cvRun(); else cvKindUI()}
+ }catch(err){alert(err.message)}});
+$('#dim').oninput=e=>$('#dimv').textContent=e.target.value;
+const CV={file:null,blob:null};
+function cvName(){const k=$('#cvkind').value;return (k=='cover'?'capa_80x80':k=='bg-full'?'fundo_320x224':'fundo_padrao')+'.png'}
+function cvKindUI(){const c=$('#cvkind').value=='cover';$('#cvapply-cover').hidden=!c;$('#cvapply-bg').hidden=c;$('#cvdl').download=cvName()}
+function cvFillGames(){const sel=$('#cvgame');if(!sel)return;const cur=sel.value;sel.innerHTML=(S.games||[]).map((g,i)=>`<option value="${g.id}">${i+1}. ${g.name.replace(/</g,'&lt;')}</option>`).join('')||'<option value="">(nenhum jogo adicionado)</option>';if(cur)sel.value=cur}
+const _render0=render;render=function(){_render0();cvFillGames()};
+async function cvRun(){
+  const k=$('#cvkind').value;const q=`kind=${k}&fit=${$('#cvfit').value}&dither=${$('#cvdither').checked?1:0}&size=${$('#bgsize')?$('#bgsize').value:32}&dim=${$('#dim')?$('#dim').value/100:0}`;
+  const r=await api('/api/convert?'+q,{method:'POST',body:CV.file});$('#cvinfo').textContent=r.headers.get('X-Info');
+  CV.blob=await r.blob();const im=$('#cvimg');im.hidden=false;im.src=URL.createObjectURL(CV.blob);im.style.width=(k=='cover'?240:480)+'px';
+  $('#cvdl').href=im.src;cvKindUI();cvFillGames();$('#cvact').hidden=false;$('#cvmsg').textContent=''}
+function bgq(){return `mode=${$('#bgtype').value}&size=${$('#bgsize').value}&fit=${$('#bgfit').value}&dim=${$('#dim').value/100}&scroll_x=${$('#sx').value||0}&scroll_y=${$('#sy').value||0}&dither=${$('#bgdither').checked?1:0}`}
+if(!window.MDMS_WEB)setInterval(()=>fetch('/api/ping').catch(()=>{}),5000);load();
+</script>
+</body>
+</html>

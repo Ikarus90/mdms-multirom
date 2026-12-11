@@ -23,6 +23,13 @@ fundo animado, capas de 80×80 por jogo, música de menu, som de mover/confirmar
 | **Gerar** | Baixa a ROM (`N_in_1.bin`) e mostra relatório (blocos usados, avisos). Também há **CLI** (`mdms cli`). |
 | **Compatibilidade de jogos** | Escritas em `$A130F1` (controle de SRAM, usado por Sonic & Knuckles / Sonic 3) são neutralizadas automaticamente, pois no mapper SSF esse registrador é a janela 0 (o menu). |
 
+## Versão online (grátis, no navegador)
+
+**https://ikarus90.github.io/mdms-multirom/** — o mesmo código Python roda dentro da página (Pyodide/WebAssembly), hospedado no
+GitHub Pages. **Seus jogos e imagens ficam no seu computador; nada é enviado a nenhum servidor.** A primeira abertura baixa ~15 MB do
+motor Python; depois o navegador guarda em cache. Funciona em Windows, Linux e macOS (Chrome/Edge/Firefox atuais).
+Detalhes e como publicar em [docs/WEB.md](docs/WEB.md).
+
 ## Download
 
 * **Linux (AppImage v5):** em [`releases/linux-v5/`](releases/linux-v5/) (em partes de 8 MB; instruções no `LEIA-ME.md` da pasta).
@@ -58,6 +65,7 @@ contribuição para quem quiser continuar o projeto.
 ## Estrutura do repositório
 
 ```
+web/             versão para navegador (web.js + build_web.py; o site gerado fica em docs/)
 app/mdms/        aplicativo Python (gfx, vgmconv, builder, project, preview, server, cli, static/index.html)
 app/packaging/   script e arquivos do AppImage (Linux)
 app/tools/       utilitários (ex.: bakefont.py gera a fonte do menu)

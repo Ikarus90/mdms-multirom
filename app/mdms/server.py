@@ -39,40 +39,20 @@ def state():
                 has_rom=LAST['rom'] is not None, report=LAST['report'])
 
 
-class H(BaseHTTPRequestHandler):
-    server_version = 'MDMS/1.0'
+class Router:
+    """Request router independent of any transport: the local HTTP server and the in-browser (Pyodide) build both use it."""
 
-    def log_message(self, *a): pass
+    def __init__(self, body=b''):
+        self.body = body; self.result = None
+
+    def _body(self): return self.body
 
     def _send(self, code, body, ctype='application/json', extra=None):
         if isinstance(body, (dict, list)): body = json.dumps(body).encode()
         elif isinstance(body, str): body = body.encode()
-        self.send_response(code)
-        self.send_header('Content-Type', ctype); self.send_header('Content-Length', str(len(body)))
-        self.send_header('Cache-Control', 'no-store')
-        for k, v in (extra or {}).items(): self.send_header(k, v)
-        self.end_headers(); self.wfile.write(body)
+        self.result = (code, body, ctype, dict(extra or {}))
 
-    def _body(self):
-        n = int(self.headers.get('Content-Length') or 0)
-        return self.rfile.read(n) if n else b''
-
-    def do_GET(self): self._route('GET')
-    def do_POST(self): self._route('POST')
-
-    def _route(self, method):
-        u = urlparse(self.path); q = {k: v[0] for k, v in parse_qs(u.query).items()}; p = u.path
-        try:
-            with LOCK:
-                self._dispatch(method, p, q)
-        except (BrokenPipeError, ConnectionResetError):
-            pass
-        except Exception as e:
-            traceback.print_exc()
-            try: self._send(400, dict(error=str(e)))
-            except Exception: pass
-
-    def _dispatch(self, m, p, q):
+    def dispatch(self, m, p, q):
         if m == 'GET' and p in ('/', '/index.html'):
             return self._send(200, open(os.path.join(HERE, 'static', 'index.html'), 'rb').read(), 'text/html; charset=utf-8')
         if p == '/api/ping':
@@ -169,6 +149,39 @@ class H(BaseHTTPRequestHandler):
             if os.path.isdir(path): path = os.path.join(path, LAST['name'])
             open(path, 'wb').write(LAST['rom']); return self._send(200, dict(saved=path))
         self._send(404, dict(error='not found'))
+
+
+def handle(method, path, query, body=b''):
+    """-> (status, body bytes, content-type, extra headers)"""
+    r = Router(body)
+    try:
+        with LOCK: r.dispatch(method, path, query)
+    except Exception as e:
+        traceback.print_exc(); return 400, json.dumps(dict(error=str(e))).encode(), 'application/json', {}
+    return r.result
+
+
+class H(BaseHTTPRequestHandler):
+    server_version = 'MDMS/1.0'
+
+    def log_message(self, *a): pass
+
+    def do_GET(self): self._route('GET')
+    def do_POST(self): self._route('POST')
+
+    def _route(self, method):
+        u = urlparse(self.path); q = {k: v[0] for k, v in parse_qs(u.query).items()}; p = u.path
+        n = int(self.headers.get('Content-Length') or 0)
+        body = self.rfile.read(n) if n else b''
+        try:
+            code, out, ctype, extra = handle(method, p, q, body)
+            self.send_response(code)
+            self.send_header('Content-Type', ctype); self.send_header('Content-Length', str(len(out)))
+            self.send_header('Cache-Control', 'no-store')
+            for k, v in extra.items(): self.send_header(k, v)
+            self.end_headers(); self.wfile.write(out)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
 
 
 def free_port():
