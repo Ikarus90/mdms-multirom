@@ -93,7 +93,7 @@ def _snap_image(img):
 
 def convert_cover(img, mode='crop', dither=False, bg=(0, 0, 0)):
     """Returns dict(tiles=bytes(3200), pal=[16 words], preview=PIL image 80x80 (as it will look on the Genesis))."""
-    src = _snap_image(_prepare(img, COVER_W, COVER_H, mode, bg))
+    src = _prepare(img, COVER_W, COVER_H, mode, bg); src = src if dither else _snap_image(src)
     idx, cols = _quantize(src, 15, dither)
     idx = idx + 1                                       # colour 0 is transparent -> use 1..15
     pal = [0] + cols[:15]
@@ -197,9 +197,9 @@ def convert_background(img, mode='pattern', size=32, fit='crop', dither=False, s
     info = []
     if mode == 'pattern':
         size = min((8, 16, 32, 64), key=lambda s: abs(s - size))
-        src = _snap_image(_prepare(img, size, size, fit, bgcol)); w = h = size // 8
+        src = _prepare(img, size, size, fit, bgcol); src = src if dither else _snap_image(src); w = h = size // 8
     else:
-        src = _snap_image(_prepare(img, SCREEN_W, SCREEN_H, fit, bgcol)); w, h = 40, 28
+        src = _prepare(img, SCREEN_W, SCREEN_H, fit, bgcol); src = src if dither else _snap_image(src); w, h = 40, 28
     if dim:
         src = Image.eval(src, lambda v: int(v * (1.0 - min(0.9, max(0.0, dim)))))
     idx, cols = _quantize(src, BG_COLORS, dither)

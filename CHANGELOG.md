@@ -28,3 +28,7 @@
 - Rolagem por direção (parado, lateral, subindo, descendo, diagonais) + velocidade, no lugar dos números X/Y.
 - Corrigido: tamanho, escurecer, dither e rolagem não afetavam o padrão padrão nem a prévia; agora prévia e ROM usam a mesma fonte (`Project.bg_source`).
 - Explicação do dither na interface.
+
+## 6.3
+- Dither de verdade: não reduz mais à paleta de 9 bits antes de pontilhar (fundo, conversor e capas).
+- README principal só com a versão online. Notas completas em `releases/README.md`.
