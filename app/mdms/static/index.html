@@ -270,7 +270,8 @@ function renderBg(){
   $('#bgc1').value=S.bg.c1||pd.c1;$('#bgc2').value=S.bg.c2||pd.c2;$('#bgc1').dataset.set=S.bg.c1?'1':'';$('#bgc2').dataset.set=S.bg.c2?'1':'';
   const g=$('#patgrid'),key=(S.bg.c1||'')+(S.bg.c2||'');
   if(g.dataset.k!=key||!g.children.length){g.dataset.k=key;
-    g.innerHTML=(S.patterns||[]).map(p=>`<button class="pat" data-pat="${p.id}" title="${p.label}"><img src="/api/img/pattern/${p.id}.png?c1=${encodeURIComponent(S.bg.c1||'')}&c2=${encodeURIComponent(S.bg.c2||'')}" width="48" height="48"><span>${p.label}</span></button>`).join('')}
+    g.innerHTML=(S.patterns||[]).map(p=>`<button class="pat" data-pat="${p.id}" title="${p.label}"><img data-psrc="/api/img/pattern/${p.id}.png?c1=${encodeURIComponent(S.bg.c1||'')}&c2=${encodeURIComponent(S.bg.c2||'')}" width="48" height="48" alt=""><span>${p.label}</span></button>`).join('')}
+  g.querySelectorAll('img[data-psrc]').forEach(im=>{if(!im.src)setImg(im,im.dataset.psrc)});
   g.querySelectorAll('.pat').forEach(b=>b.classList.toggle('on',b.dataset.pat==S.bg.preset))}
 function bgdirq(){const [dx,dy]=$('#bgdir').value.split(',').map(Number),v=+$('#bgspd').value;return `scroll_x=${dx*v}&scroll_y=${dy*v}`}
 function bgq(){return `mode=${$('#bgtype').value}&size=${$('#bgsize').value}&fit=${$('#bgfit').value}&dim=${$('#dim').value/100}&${bgdirq()}&dither=${$('#bgdither').checked?1:0}&c1=${encodeURIComponent($('#bgc1').dataset.set?$('#bgc1').value:'')}&c2=${encodeURIComponent($('#bgc2').dataset.set?$('#bgc2').value:'')}`}

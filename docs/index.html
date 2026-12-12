@@ -44,8 +44,8 @@ ul{margin:6px 0 0 18px;padding:0}
 .carttab td:nth-child(2){white-space:nowrap}.carttab .no{color:var(--bad)}.carttab .yes{color:var(--ok)}.carttab small{display:block;color:var(--mut)}
 canvas#screen{width:100%;image-rendering:pixelated;border-radius:6px;border:1px solid var(--line);background:#000;display:block}
 </style>
-<script>window.MDMS_VER="1797091811"</script>
-<script src="web.js?v=1797091811"></script>
+<script>window.MDMS_VER="1797092028"</script>
+<script src="web.js?v=1797092028"></script>
 </head>
 <body>
 <div style="background:#1c2330;color:#cfd6e4;font:13px system-ui,sans-serif;padding:6px 14px;text-align:center">Versão no navegador: seus jogos e imagens ficam no seu computador, nada é enviado a nenhum servidor. <a style="color:#8fb4ff" href="https://github.com/Ikarus90/mdms-multirom">código-fonte</a></div>
@@ -273,7 +273,8 @@ function renderBg(){
   $('#bgc1').value=S.bg.c1||pd.c1;$('#bgc2').value=S.bg.c2||pd.c2;$('#bgc1').dataset.set=S.bg.c1?'1':'';$('#bgc2').dataset.set=S.bg.c2?'1':'';
   const g=$('#patgrid'),key=(S.bg.c1||'')+(S.bg.c2||'');
   if(g.dataset.k!=key||!g.children.length){g.dataset.k=key;
-    g.innerHTML=(S.patterns||[]).map(p=>`<button class="pat" data-pat="${p.id}" title="${p.label}"><img src="/api/img/pattern/${p.id}.png?c1=${encodeURIComponent(S.bg.c1||'')}&c2=${encodeURIComponent(S.bg.c2||'')}" width="48" height="48"><span>${p.label}</span></button>`).join('')}
+    g.innerHTML=(S.patterns||[]).map(p=>`<button class="pat" data-pat="${p.id}" title="${p.label}"><img data-psrc="/api/img/pattern/${p.id}.png?c1=${encodeURIComponent(S.bg.c1||'')}&c2=${encodeURIComponent(S.bg.c2||'')}" width="48" height="48" alt=""><span>${p.label}</span></button>`).join('')}
+  g.querySelectorAll('img[data-psrc]').forEach(im=>{if(!im.src)setImg(im,im.dataset.psrc)});
   g.querySelectorAll('.pat').forEach(b=>b.classList.toggle('on',b.dataset.pat==S.bg.preset))}
 function bgdirq(){const [dx,dy]=$('#bgdir').value.split(',').map(Number),v=+$('#bgspd').value;return `scroll_x=${dx*v}&scroll_y=${dy*v}`}
 function bgq(){return `mode=${$('#bgtype').value}&size=${$('#bgsize').value}&fit=${$('#bgfit').value}&dim=${$('#dim').value/100}&${bgdirq()}&dither=${$('#bgdither').checked?1:0}&c1=${encodeURIComponent($('#bgc1').dataset.set?$('#bgc1').value:'')}&c2=${encodeURIComponent($('#bgc2').dataset.set?$('#bgc2').value:'')}`}
