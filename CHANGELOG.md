@@ -22,3 +22,9 @@
 - Versão web: tela de carregamento bloqueante; o programa só abre depois de baixar o motor, carregar o código e passar num autoteste (imagens, ROM e prévia).
 - Corrigido: a interceptação de `fetch` quebrava os downloads do próprio Pyodide (chamados com objeto URL), travando em "Carregando motor Python".
 - Mensagem de erro com a etapa que falhou e botão "Tentar de novo"; cache-busting de `web.js` e `mdms.zip`.
+
+## 6.2 (aba Fundo)
+- 16 padrões prontos (losangos, xadrez, listras, bolinhas, grade, tijolos, ondas, zigue-zague, anéis, estrelas, degradês, esferas) com 2 cores editáveis.
+- Rolagem por direção (parado, lateral, subindo, descendo, diagonais) + velocidade, no lugar dos números X/Y.
+- Corrigido: tamanho, escurecer, dither e rolagem não afetavam o padrão padrão nem a prévia; agora prévia e ROM usam a mesma fonte (`Project.bg_source`).
+- Explicação do dither na interface.

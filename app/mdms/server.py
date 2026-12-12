@@ -3,7 +3,7 @@ import io, json, os, sys, threading, time, traceback, webbrowser, shutil, subpro
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs
 from PIL import Image
-from . import builder, gfx, vgmconv, preview
+from . import builder, gfx, vgmconv, preview, patterns
 from .project import Project, PRESETS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -43,7 +43,7 @@ def state():
                        cover_mode=(g['cover'] or {}).get('mode', 'crop'), cover_dither=(g['cover'] or {}).get('dither', False)))
     a = {k: dict(source=v['source'], name=v['name'], loop=v.get('loop', True)) for k, v in P.audio.items()}
     return dict(games=gl, blocks_used=P.blocks_used(), blocks_max=cart_info()['blocks_max'], cart=cart_info(), bg_ver=BG_VER[0], text=P.text, colors=P.colors,
-                bg_mode=P.bg_mode, bg={k: v for k, v in P.bg.items() if k != 'image'}, bg_has_image=P.bg.get('image') is not None,
+                bg_mode=P.bg_mode, bg={k: v for k, v in P.bg.items() if k != 'image'}, bg_has_image=P.bg.get('image') is not None, patterns=[dict(id=k, label=v[0], c1='#%02x%02x%02x' % v[1], c2='#%02x%02x%02x' % v[2]) for k, v in patterns.PATTERNS.items()],
                 audio=a, mirror_small=P.mirror_small, presets={k: v[1] for k, v in PRESETS.items()},
                 spec=dict(cover_w=gfx.COVER_W, cover_h=gfx.COVER_H, cover_colors=15, screen_w=gfx.SCREEN_W, screen_h=gfx.SCREEN_H,
                           bg_colors=gfx.BG_COLORS, bg_max_tiles=gfx.BG_MAX_TILES, formats=list(IMG_EXT),
@@ -93,8 +93,10 @@ class Router:
             data = self._body()
             b = P.bg
             if data: b['image'] = open_image(data); P.bg_mode = 'custom'
-            for k in ('mode', 'fit'): 
+            for k in ('mode', 'fit', 'preset'):
                 if k in q: b[k] = q[k]
+            for k in ('c1', 'c2'):
+                if k in q: b[k] = q[k] or None
             for k in ('size', 'scroll_x', 'scroll_y'):
                 if k in q: b[k] = int(q[k])
             if 'dim' in q: b['dim'] = float(q['dim'])
@@ -133,6 +135,12 @@ class Router:
             if what == 'bg.png':
                 im, info = preview.bg_layer(P)
                 return self._send(200, img_bytes(im), 'image/png', {'X-Bg': json.dumps(info)})
+            if what == 'pattern':
+                t = patterns.generate(parts[3].split('.')[0], 16, q.get('c1') or None, q.get('c2') or None)
+                th = Image.new('RGB', (64, 64))
+                for yy in range(0, 64, 16):
+                    for xx in range(0, 64, 16): th.paste(t, (xx, yy))
+                return self._send(200, img_bytes(th), 'image/png')
             if what == 'ui.png': return self._send(200, img_bytes(preview.ui_layer(P)), 'image/png')
             if what == 'info.png': return self._send(200, img_bytes(preview.info_layer(P, int(q.get('sel', 0)))), 'image/png')
             if what.startswith('cover'):

@@ -1,7 +1,7 @@
 """Project state (what the GUI edits) -> builder input."""
 import io, os
 from PIL import Image
-from . import builder, gfx, vgmconv
+from . import builder, gfx, vgmconv, patterns
 
 PRESETS = {
     'music': ('musica_estilo_6pak.vgm', 'Música do menu (estilo 6-Pak)'),
@@ -25,8 +25,9 @@ class Project:
         self.games = []
         self.text = dict(builder.DEFAULT_TEXT)
         self.colors = dict(builder.DEFAULT_COLORS)
-        self.bg_mode = 'default'          # default | none | custom
-        self.bg = dict(image=None, mode='pattern', size=32, fit='crop', dither=False, scroll_x=6, scroll_y=6, dim=0.0)
+        self.bg_mode = 'default'          # default (built-in pattern) | none | custom
+        self.bg = dict(image=None, mode='pattern', size=32, fit='crop', dither=False, scroll_x=6, scroll_y=6, dim=0.0,
+                       preset='losangos', c1=None, c2=None)
         self.audio = {k: dict(source='preset' if os.path.exists(preset_path(k)) else 'none', name=PRESETS[k][1], data=None) for k in PRESETS}
         self.audio['music']['loop'] = True
         self.mirror_small = True
@@ -58,16 +59,20 @@ class Project:
         return gfx.convert_cover(builder.placeholder_cover(g['name'], idx), 'stretch', False)['preview']
 
     # ---- build
+    def bg_source(self):
+        """Single source of truth for the background (ROM build and preview): dict for gfx.convert_background + scroll, or None."""
+        if self.bg_mode == 'none': return None
+        b = self.bg
+        if self.bg_mode == 'custom' and b.get('image') is not None:
+            return dict(image=b['image'], mode=b['mode'], size=b['size'], fit=b['fit'], dither=b['dither'],
+                        scroll=(b['scroll_x'], b['scroll_y']), dim=b['dim'])
+        size = b['size'] if b['size'] in (8, 16, 32, 64) else 32
+        return dict(image=patterns.generate(b.get('preset', 'losangos'), size, b.get('c1'), b.get('c2')), mode='pattern',
+                    size=size, fit='crop', dither=b['dither'], scroll=(b['scroll_x'], b['scroll_y']), dim=b['dim'])
+
     def to_build(self):
-        bg = None
-        if self.bg_mode == 'none': bg = False
-        elif self.bg_mode == 'custom' and self.bg.get('image') is not None:
-            b = self.bg
-            bg = dict(image=b['image'], mode=b['mode'], size=b['size'], fit=b['fit'], dither=b['dither'],
-                      scroll=(b['scroll_x'], b['scroll_y']), dim=b['dim'])
-        else:
-            bg = dict(image=builder.default_background(), mode='pattern', size=32, fit='crop', dither=False,
-                      scroll=(self.bg['scroll_x'], self.bg['scroll_y']))
+        src = self.bg_source()
+        bg = False if src is None else src
         def aud(k):
             a = self.audio[k]
             if a['source'] == 'none': return None

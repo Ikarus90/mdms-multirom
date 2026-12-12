@@ -27,6 +27,7 @@ input[type=color]{width:38px;height:28px;padding:0;border:1px solid var(--line);
 .game{display:grid;grid-template-columns:84px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .game:first-of-type{border-top:0}.game img{width:80px;height:80px;image-rendering:pixelated;border-radius:4px;border:1px solid var(--line);background:#000}
 .bar{height:10px;background:var(--in);border-radius:6px;border:1px solid var(--line);overflow:hidden}.bar>div{height:100%;background:var(--ok)}
+.pat{display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px;width:76px;font-size:10px;line-height:1.1}.pat img{image-rendering:pixelated;border-radius:4px}.pat.on{outline:2px solid var(--acc)}#patgrid{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}details summary{cursor:pointer;color:var(--acc)}
 .spec{background:var(--in);border:1px dashed var(--line);border-radius:8px;padding:10px 12px}.spec b{color:var(--acc)}
 .drop{border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--mut)}.drop.on{border-color:var(--acc);color:var(--fg)}
 label{color:var(--mut)}.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button.on{background:var(--acc);color:#111}
@@ -68,16 +69,24 @@ canvas#screen{width:100%;image-rendering:pixelated;border-radius:6px;border:1px 
 
   <section class="card pane" data-pane="bg"><h2>Fundo do menu</h2>
     <div class="row"><label>Fundo:</label>
-      <select id="bgmode"><option value="default">Padrão (losangos azuis)</option><option value="custom">Minha imagem</option><option value="none">Sem fundo (cor lisa)</option></select>
+      <select id="bgmode"><option value="default">Padrões prontos</option><option value="custom">Minha imagem</option><option value="none">Sem fundo (cor lisa)</option></select>
       <button id="bgup">escolher imagem…</button><input type="file" id="bgfile" accept="image/*" hidden></div>
     <div id="bgopts">
-      <div class="row"><label>Tipo:</label><select id="bgtype"><option value="pattern">Padrão repetido (rola na tela)</option><option value="full">Imagem de tela inteira (320×224)</option></select>
-        <label>Tamanho do padrão:</label><select id="bgsize"><option>8</option><option>16</option><option selected>32</option><option>64</option></select>
+      <div id="presetbox"><div class="mut" style="margin:4px 0">Escolha um padrão e (se quiser) as duas cores dele:</div>
+        <div id="patgrid"></div>
+        <div class="row"><label>Cor 1 <input type="color" id="bgc1"></label><label>Cor 2 <input type="color" id="bgc2"></label><button class="sm" id="bgcreset">cores originais</button></div></div>
+      <div id="custombox" class="row"><label>Tipo:</label><select id="bgtype"><option value="pattern">Padrão repetido (rola na tela)</option><option value="full">Imagem de tela inteira (320×224)</option></select>
         <label>Ajuste:</label><select id="bgfit"><option value="crop">cortar</option><option value="fit">caber (bordas)</option><option value="stretch">esticar</option></select></div>
-      <div class="row"><label>Escurecer: <span id="dimv">0</span>%</label><input type="range" id="dim" min="0" max="80" value="0">
-        <label>Rolagem X</label><input type="number" id="sx" min="-32" max="32" style="width:64px"><label>Y</label><input type="number" id="sy" min="-32" max="32" style="width:64px">
-        <label><input type="checkbox" id="bgdither"> dither</label></div>
-      <div class="spec">Fundo: até <b id="s_bc"></b> cores (+4 reservadas ao texto) · <b>padrão</b>: 8/16/32/64 px quadrado, repetido e animado · <b>tela inteira</b>: <b id="s_sw"></b>×<b id="s_sh"></b> px, máx. <b id="s_bt"></b> tiles únicos (tiles parecidos são fundidos automaticamente). Dica: use "Escurecer" para o texto continuar legível.</div>
+      <div class="row" id="sizerow"><label>Tamanho do padrão:</label><select id="bgsize"><option>8</option><option>16</option><option selected>32</option><option>64</option></select>
+        <label>Escurecer: <span id="dimv">0</span>%</label><input type="range" id="dim" min="0" max="80" value="0"></div>
+      <div class="row" id="scrollrow"><label>Rolagem:</label>
+        <select id="bgdir"><option value="0,0">Parado</option><option value="-1,0">← Lateral (esquerda)</option><option value="1,0">→ Lateral (direita)</option><option value="0,1">↑ Subindo</option><option value="0,-1">↓ Descendo</option><option value="-1,1">↖ Diagonal (cima-esquerda)</option><option value="1,1">↗ Diagonal (cima-direita)</option><option value="-1,-1">↙ Diagonal (baixo-esquerda)</option><option value="1,-1">↘ Diagonal (baixo-direita)</option></select>
+        <label>Velocidade: <span id="spdv">6</span></label><input type="range" id="bgspd" min="1" max="20" value="6"></div>
+      <div class="row"><label><input type="checkbox" id="bgdither"> dither</label>
+        <details class="grow"><summary>O que é dither?</summary><div class="spec" style="margin-top:6px">O Mega Drive só mostra <b>15 cores por imagem</b>. Quando uma foto ou degradê tem mais cores que isso, o programa precisa reduzir. O <b>dither</b> (pontilhado) simula as cores que faltam misturando pixels de duas cores vizinhas em um desenho de pontinhos — de longe o olho enxerga uma cor intermediária.<br>
+        <b>Ligado:</b> degradês e fotos ficam suaves, mas com uma textura granulada.<br><b>Desligado:</b> cores chapadas, sem granulado, porém com "faixas" visíveis nos degradês.<br>
+        Em padrões de poucas cores (xadrez, listras…) não muda nada; faz diferença em degradês, esferas e imagens suas. Também vale para as capas.</div></details></div>
+      <div class="spec">Fundo: até <b id="s_bc"></b> cores (+4 reservadas ao texto) · <b>padrão</b>: 8/16/32/64 px quadrado, repetido e animado · <b>tela inteira</b>: <b id="s_sw"></b>×<b id="s_sh"></b> px, máx. <b id="s_bt"></b> tiles únicos (tiles parecidos são fundidos automaticamente). Dica: use "Escurecer" para o texto continuar legível. A prévia ao lado mostra o resultado e a rolagem.</div>
     </div>
   </section>
 
@@ -170,9 +179,7 @@ function render(){
     <div><button class="sm" data-mv="${x.id}|-1" ${i==0?'disabled':''}>▲</button> <button class="sm" data-mv="${x.id}|1" ${i==S.games.length-1?'disabled':''}>▼</button> <button class="sm" data-del="${x.id}">✕</button></div>`;
     g.appendChild(d); d.querySelector('[data-covmode]').value=x.cover_mode;
   });
-  $('#bgmode').value=S.bg_mode; $('#bgopts').style.display=S.bg_mode=='none'?'none':'block';
-  $('#bgtype').value=S.bg.mode;$('#bgsize').value=S.bg.size;$('#bgfit').value=S.bg.fit;$('#dim').value=Math.round(S.bg.dim*100);$('#dimv').textContent=Math.round(S.bg.dim*100);
-  $('#sx').value=S.bg.scroll_x;$('#sy').value=S.bg.scroll_y;$('#bgdither').checked=S.bg.dither;
+  renderBg();
   for(const k of ['title','press','help1','help2','footer']) $('#t_'+k).value=S.text[k];
   for(const k of ['text','accent','pulse1','pulse2','shadow']) $('#c_'+k).value=S.colors[k];
   const a=$('#audio'); a.innerHTML='';
@@ -205,6 +212,8 @@ document.addEventListener('click',async e=>{
   else if(t.dataset.del){S=await (await post(`/api/game/${t.dataset.del}/delete`)).json();sel=0;render()}
   else if(t.dataset.mv){const [id,d]=t.dataset.mv.split('|');S=await (await post(`/api/game/${id}/move?d=${d}`)).json();render()}
   else if(t.id=='bgup') $('#bgfile').click();
+  else if(t.closest&&t.closest('.pat')){const b=t.closest('.pat');S=await (await post('/api/bg?preset='+b.dataset.pat+'&bg_mode=default')).json();render()}
+  else if(t.id=='bgcreset'){S=await (await post('/api/bg?c1=&c2=')).json();render()}
   else if(t.dataset.aup) pick('.vgm,.vgz',async fs=>{const k=t.dataset.aup;try{S=await (await post(`/api/audio/${k}?source=custom&filename=${encodeURIComponent(fs[0].name)}`,fs[0])).json();render()}catch(e){alert(e.message)}});
   else if(t.id=='prev') PV.move(1); else if(t.id=='next') PV.move(0);
   else if(t.id=='cvbtn') $('#cvfile').click();
@@ -228,13 +237,14 @@ document.addEventListener('change',async e=>{const t=e.target;try{
   else if(t.id=='mirror'){S=await (await post('/api/settings',JSON.stringify({mirror_small:t.checked}))).json();render()}
   else if(t.id=='bgfile'){const q=bgq();S=await (await post('/api/bg?'+q,t.files[0])).json();render()}
   else if(t.id=='bgmode'){S=await (await post('/api/bg?bg_mode='+t.value)).json();if(t.value=='custom'&&!S.bg_has_image)$('#bgfile').click();render()}
-  else if(['bgtype','bgsize','bgfit','sx','sy','bgdither'].includes(t.id)||t.id=='dim'){S=await (await post('/api/bg?'+bgq())).json();render()}
+  else if(t.id=='bgc1'||t.id=='bgc2'){t.dataset.set='1';S=await (await post('/api/bg?'+bgq())).json();render()}
+  else if(['bgtype','bgsize','bgfit','bgdir','bgspd','bgdither'].includes(t.id)||t.id=='dim'){S=await (await post('/api/bg?'+bgq())).json();render()}
   else if(t.id.startsWith('c_')){S=await (await post('/api/settings',JSON.stringify({colors:{[t.id.slice(2)]:t.value}}))).json();render()}
   else if(t.id.startsWith('t_')){S=await (await post('/api/settings',JSON.stringify({text:{[t.id.slice(2)]:t.value}}))).json();render()}
   else if(t.id=='cvfile'){CV.file=t.files[0];await cvRun()}
   else if(['cvkind','cvfit','cvdither'].includes(t.id)){if(CV.file)await cvRun(); else cvKindUI()}
  }catch(err){alert(err.message)}});
-$('#dim').oninput=e=>$('#dimv').textContent=e.target.value;
+$('#dim').oninput=e=>$('#dimv').textContent=e.target.value;$('#bgspd').oninput=e=>$('#spdv').textContent=e.target.value;
 const CV={file:null,blob:null};
 function cvName(){const k=$('#cvkind').value;return (k=='cover'?'capa_80x80':k=='bg-full'?'fundo_320x224':'fundo_padrao')+'.png'}
 function cvKindUI(){const c=$('#cvkind').value=='cover';$('#cvapply-cover').hidden=!c;$('#cvapply-bg').hidden=c;$('#cvdl').download=cvName()}
@@ -245,7 +255,25 @@ async function cvRun(){
   const r=await api('/api/convert?'+q,{method:'POST',body:CV.file});$('#cvinfo').textContent=r.headers.get('X-Info');
   CV.blob=await r.blob();const im=$('#cvimg');im.hidden=false;im.src=URL.createObjectURL(CV.blob);im.style.width=(k=='cover'?240:480)+'px';
   $('#cvdl').href=im.src;cvKindUI();cvFillGames();$('#cvact').hidden=false;$('#cvmsg').textContent=''}
-function bgq(){return `mode=${$('#bgtype').value}&size=${$('#bgsize').value}&fit=${$('#bgfit').value}&dim=${$('#dim').value/100}&scroll_x=${$('#sx').value||0}&scroll_y=${$('#sy').value||0}&dither=${$('#bgdither').checked?1:0}`}
+function renderBg(){
+  const m=S.bg_mode,cust=m=='custom'&&S.bg_has_image;
+  $('#bgmode').value=m; $('#bgopts').style.display=m=='none'?'none':'block';
+  $('#presetbox').style.display=cust?'none':'block'; $('#custombox').style.display=cust?'flex':'none';
+  const full=cust&&S.bg.mode=='full';
+  $('#sizerow').style.display=full?'none':'flex'; $('#scrollrow').style.display=full?'none':'flex';
+  $('#bgtype').value=S.bg.mode;$('#bgsize').value=S.bg.size;$('#bgfit').value=S.bg.fit;
+  const dp=Math.round(S.bg.dim*100);$('#dim').value=dp;$('#dimv').textContent=dp;
+  const sx=S.bg.scroll_x,sy=S.bg.scroll_y,v=Math.max(Math.abs(sx),Math.abs(sy));
+  $('#bgdir').value=(Math.sign(sx))+','+(Math.sign(sy)); $('#bgspd').value=v||$('#bgspd').value||6; $('#spdv').textContent=$('#bgspd').value;
+  $('#bgdither').checked=S.bg.dither;
+  const pd=(S.patterns||[]).find(p=>p.id==S.bg.preset)||{c1:'#000000',c2:'#ffffff'};
+  $('#bgc1').value=S.bg.c1||pd.c1;$('#bgc2').value=S.bg.c2||pd.c2;$('#bgc1').dataset.set=S.bg.c1?'1':'';$('#bgc2').dataset.set=S.bg.c2?'1':'';
+  const g=$('#patgrid'),key=(S.bg.c1||'')+(S.bg.c2||'');
+  if(g.dataset.k!=key||!g.children.length){g.dataset.k=key;
+    g.innerHTML=(S.patterns||[]).map(p=>`<button class="pat" data-pat="${p.id}" title="${p.label}"><img src="/api/img/pattern/${p.id}.png?c1=${encodeURIComponent(S.bg.c1||'')}&c2=${encodeURIComponent(S.bg.c2||'')}" width="48" height="48"><span>${p.label}</span></button>`).join('')}
+  g.querySelectorAll('.pat').forEach(b=>b.classList.toggle('on',b.dataset.pat==S.bg.preset))}
+function bgdirq(){const [dx,dy]=$('#bgdir').value.split(',').map(Number),v=+$('#bgspd').value;return `scroll_x=${dx*v}&scroll_y=${dy*v}`}
+function bgq(){return `mode=${$('#bgtype').value}&size=${$('#bgsize').value}&fit=${$('#bgfit').value}&dim=${$('#dim').value/100}&${bgdirq()}&dither=${$('#bgdither').checked?1:0}&c1=${encodeURIComponent($('#bgc1').dataset.set?$('#bgc1').value:'')}&c2=${encodeURIComponent($('#bgc2').dataset.set?$('#bgc2').value:'')}`}
 function renderCart(){
   const c=S.cart, sel=$('#cartsel'), fit=mb=>c.fits.includes(mb);
   if(sel.options.length!=c.sizes.length+1) sel.innerHTML='<option value="auto">Automático (só o necessário)</option>'+c.sizes.map(x=>`<option value="${x.mb}">${x.label}</option>`).join('');

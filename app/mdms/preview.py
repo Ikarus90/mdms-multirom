@@ -38,12 +38,9 @@ def ctext(img, row, s, fill, shadow):
 def render(project, sel=0):
     col = {k: gfx.word_rgb(gfx.cram_word(gfx.parse_color(v))) for k, v in project.colors.items()}
     img = Image.new('RGB', (320, 224), (0, 0, 0))
-    if project.bg_mode != 'none':
-        if project.bg_mode == 'custom' and project.bg.get('image') is not None:
-            b = project.bg
-            r = gfx.convert_background(b['image'], b['mode'], b['size'], b['fit'], b['dither'], dim=b['dim'])
-        else:
-            r = gfx.convert_background(builder.default_background(), 'pattern', 32)
+    src = project.bg_source()
+    if src is not None:
+        r = gfx.convert_background(src['image'], src['mode'], src['size'], src['fit'], src['dither'], dim=src['dim'])
         pv = r['preview']
         if r['full']: img.paste(pv, (0, 0))
         else:
@@ -83,16 +80,13 @@ def _cols(project):
 
 def bg_layer(project):
     """-> (image, info): 'pattern' = one tile of the repeating pattern (scrolls); 'full' = 320x224; 'none' = nothing."""
-    if project.bg_mode == 'none':
+    src = project.bg_source()
+    if src is None:
         return Image.new('RGB', (8, 8), (0, 0, 0)), dict(mode='none', sx=0, sy=0)
-    if project.bg_mode == 'custom' and project.bg.get('image') is not None:
-        b = project.bg
-        r = gfx.convert_background(b['image'], b['mode'], b['size'], b['fit'], b['dither'], dim=b['dim'])
-    else:
-        r = gfx.convert_background(builder.default_background(), 'pattern', 32)
+    r = gfx.convert_background(src['image'], src['mode'], src['size'], src['fit'], src['dither'], dim=src['dim'])
     full = bool(r['full'])
-    return r['preview'], dict(mode='full' if full else 'pattern', sx=0 if full else int(project.bg.get('scroll_x', 6)),
-                              sy=0 if full else int(project.bg.get('scroll_y', 6)))
+    return r['preview'], dict(mode='full' if full else 'pattern', sx=0 if full else int(src['scroll'][0]),
+                              sy=0 if full else int(src['scroll'][1]))
 
 
 def ui_layer(project):
