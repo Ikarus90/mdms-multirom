@@ -5,7 +5,8 @@ Bloco 0  (0x000000–0x07FFFF)  menu: vetores + cabeçalho + código 68000 + stu
 Bloco 1…N (512 KB cada)       jogos, um após o outro (cada jogo ocupa ceil(tamanho/512 KB) blocos)
 ```
 
-* Tamanho total = (1 + blocos usados) × 512 KB. Máximo de **13 blocos de jogos** e **8 blocos (4 MB) por jogo**.
+* Tamanho total = (1 + blocos usados) × 512 KB no modo *Automático*, ou o tamanho de cartucho escolhido (1, 2, 4, 7, 15 ou 32 MB; o resto é preenchido com `0xFF`). O limite de jogos é `capacidade − 1` bloco (o bloco 0 é o menu); máximo do mapper SSF = 64 blocos (32 MB). **8 blocos (4 MB) por jogo.**
+* Capacidades: 4 MB = limite do mapa do Mega Drive padrão; 7 MB = Mega EverDrive X3/X5; 15 MB = X7/Pro (valores divulgados por fabricante/desenvolvedores; confira o manual do seu cartucho).
 * Cabeçalho (0x100): `SEGA SSF`, título, região `JUE`, checksum e faixa de ROM (`builder.build_header`). O texto `SEGA SSF` faz
   emuladores como o BlastEm ativarem o mapper SSF.
 * Jogos com menos de 512 KB e tamanho potência de 2 podem ser **espelhados** dentro do bloco (opção `mirror_small`), para que

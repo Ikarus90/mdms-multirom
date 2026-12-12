@@ -12,14 +12,16 @@ fundo animado, capas de 80×80 por jogo, música de menu, som de mover/confirmar
 
 | Recurso | Detalhes |
 |---|---|
-| **Jogos** | Adiciona `.bin .md .gen .smd` (SMD é convertido). Blocos de 512 KB, até **13 blocos** no total e **4 MB por jogo**. Jogos pequenos (potência de 2) são espelhados no bloco. |
+| **Jogos** | Adiciona `.bin .md .gen .smd` (SMD é convertido). Blocos de 512 KB, até **4 MB por jogo**. Jogos pequenos (potência de 2) são espelhados no bloco. |
+| **Tamanho do cartucho** | Seletor com 1, 2, 4 MB (originais), 7 MB (Mega EverDrive X3/X5), 15 MB (X7/Pro) e 32 MB (máximo do SSF), ou **Automático**. Mostra o que cabe em cada um, preenche o resto com 0xFF e avisa quando a ROM passa de 4 MB / 7 MB. CLI: `--cart-mb`. |
 | **Capas** | **80×80 px**, 15 cores + transparente (paleta de 9 bits). Aceita PNG/JPG/BMP/GIF/WebP de qualquer tamanho (cortar / caber / esticar, dither opcional). Sem capa, gera uma capa provisória com o nome. |
 | **Fundo** | *Padrão repetido* (8/16/32/64 px, rola na diagonal, velocidade ajustável) ou *tela inteira* 320×224 (12 cores, até 848 tiles únicos, “Escurecer” para legibilidade) ou nenhum. |
 | **Textos e cores** | Título, “PRESS START”, linhas de ajuda, rodapé; 5 cores (texto, destaque, 2 de pulso, sombra). |
 | **Música e sons** | VGM/VGZ (YM2612 + SN76489) tocados por um player 68000 no próprio menu, sem driver Z80. Música com loop, som de mover e de confirmar (silenciam só os canais FM5/FM6 da música enquanto tocam). PAL corrigido. |
 | **Animação** | Ao trocar de jogo, os blocos de capa saem e entram **em cascata** (um por vez, 1 coluna de tiles por quadro), como no 6-Pak. |
 | **Conversor de imagens** | Mostra como a imagem ficará no Mega Drive, permite **salvar o PNG em uma pasta** e **aplicar direto** como capa de um jogo escolhido ou como fundo do menu, sem salvar no computador. |
-| **Pré-visualização** | Renderiza o menu (fundo, capas, textos) na própria interface antes de gerar. |
+| **Pré-visualização** | Prévia **animada** na própria interface: fundo rolando e a cascata de capas ao trocar de jogo (setas do teclado ou botões), refletindo as opções escolhidas. |
+| **Interface** | Uma **aba** por função: Jogos, Fundo, Textos e cores, Música e sons, Conversor, Cartucho e gerar. A prévia fica sempre ao lado. |
 | **Gerar** | Baixa a ROM (`N_in_1.bin`) e mostra relatório (blocos usados, avisos). Também há **CLI** (`mdms cli`). |
 | **Compatibilidade de jogos** | Escritas em `$A130F1` (controle de SRAM, usado por Sonic & Knuckles / Sonic 3) são neutralizadas automaticamente, pois no mapper SSF esse registrador é a janela 0 (o menu). |
 
@@ -32,7 +34,7 @@ Detalhes e como publicar em [docs/WEB.md](docs/WEB.md).
 
 ## Download
 
-* **Linux (AppImage v5):** em [`releases/linux-v5/`](releases/linux-v5/) (em partes de 8 MB; instruções no `LEIA-ME.md` da pasta).
+* **Linux (AppImage v6):** em [`releases/linux-v6/`](releases/linux-v6/) (em partes de 8 MB; instruções no `LEIA-ME.md` da pasta).
 * **Windows:** [`releases/windows/MDMS-Windows.zip`](releases/windows/) — instruções em [docs/WINDOWS.md](docs/WINDOWS.md).
 
 ## Uso rápido

@@ -17,10 +17,11 @@
 
 * **Servidor local**: `python -m mdms` sobe um `ThreadingHTTPServer` em `127.0.0.1`, abre o navegador e se encerra ~20 s depois que a
   página para de enviar `ping`. Endpoints principais: `/api/state`, `/api/game`, `/api/bg`, `/api/settings`, `/api/convert`,
-  `/api/save_file` (salva o PNG do conversor numa pasta), `/api/build`, `/api/rom`, `/api/save`.
+  `/api/img/{bg,ui,info}.png` e `/api/img/cover/N.png` (camadas da prévia animada), `/api/save_file` (salva o PNG do conversor numa pasta), `/api/build`, `/api/rom`, `/api/save`.
 * **Conversor de imagens**: usa as mesmas funções que a geração da ROM (`gfx.convert_cover` / `convert_background`), então a
   prévia é exatamente o que vai para o Mega Drive. A interface pode aplicar o resultado a um jogo (`cvapply`) ou ao fundo
   (`cvapplybg`) sem gravar em disco.
+* **Prévia animada** (`static/index.html`, objeto `PV`): o backend entrega camadas (fundo, UI, nome/contador, capas) e a página as compõe num `<canvas>` a 60 fps, com a mesma cascata do `menu.c` (`XSLOT/ORD/EXITC/ENTERC/STAG`) e a rolagem do fundo (`bgx += scroll_x`, deslocamento `>>4`).
 * **Builder**: coloca os jogos em blocos de 512 KB, empacota recursos após o CFG, escreve a tabela de jogos e o cabeçalho.
 
 ## Menu (`menu/menu.c`)

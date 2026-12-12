@@ -32,13 +32,31 @@ input[type=color]{width:38px;height:28px;padding:0;border:1px solid var(--line);
 label{color:var(--mut)}.tabs{display:flex;gap:6px;margin-bottom:8px}.tabs button.on{background:var(--acc);color:#111}
 .conv img{max-width:100%;image-rendering:pixelated;border:1px solid var(--line);border-radius:4px;background:#000}
 ul{margin:6px 0 0 18px;padding:0}
+.tabbar{display:flex;gap:4px;padding:0 20px;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto;position:sticky;top:0;z-index:5}
+.tabbar button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:12px 16px;color:var(--mut);font-weight:600;white-space:nowrap}
+.tabbar button:hover{color:var(--fg);border-color:var(--line)}
+.tabbar button.on{color:var(--acc);border-bottom-color:var(--acc)}
+.tabbar .cnt{background:var(--in);border:1px solid var(--line);border-radius:10px;padding:0 7px;font-size:12px;margin-left:6px;color:var(--mut)}
+.pane h2{font-size:16px}
+.carttab{width:100%;border-collapse:collapse;margin-top:10px}.carttab td{padding:8px 10px;border-top:1px solid var(--line);vertical-align:top}
+.carttab tr{cursor:pointer}.carttab tr:hover td{background:var(--in)}.carttab tr.on td{background:var(--in);box-shadow:inset 3px 0 0 var(--acc)}
+.carttab td:nth-child(2){white-space:nowrap}.carttab .no{color:var(--bad)}.carttab .yes{color:var(--ok)}.carttab small{display:block;color:var(--mut)}
+canvas#screen{width:100%;image-rendering:pixelated;border-radius:6px;border:1px solid var(--line);background:#000;display:block}
 </style>
 </head>
 <body>
 <header><h1>MDMS · Criador de ROM Multi-Jogos para Mega Drive</h1><small>menu próprio · mapper SSF (Mega EverDrive e compatíveis) · capas, fundo, música e sons</small></header>
+<nav class="tabbar" id="tabbar">
+  <button data-tab="games">🎮 Jogos<span class="cnt" id="gcnt">0</span></button>
+  <button data-tab="bg">🖼 Fundo</button>
+  <button data-tab="text">🔤 Textos e cores</button>
+  <button data-tab="audio">🎵 Música e sons</button>
+  <button data-tab="conv">🔄 Conversor</button>
+  <button data-tab="build">💾 Cartucho e gerar</button>
+</nav>
 <main>
 <div>
-  <section class="card"><h2>1 · Jogos</h2>
+  <section class="card pane" data-pane="games"><h2>Jogos do cartucho</h2>
     <div class="drop" id="drop">Arraste as ROMs (.bin .md .gen .smd) aqui ou <button id="addrom">escolher arquivos</button></div>
     <input type="file" id="romfile" multiple accept=".bin,.md,.gen,.smd" hidden>
     <div class="row"><div class="grow"><div class="bar"><div id="capbar" style="width:0"></div></div></div><span id="captxt" class="mut"></span></div>
@@ -48,7 +66,7 @@ ul{margin:6px 0 0 18px;padding:0}
     <div class="row"><label><input type="checkbox" id="mirror"> espelhar ROMs pequenas (&lt;512 KB, tamanho potência de 2) até preencher o bloco</label></div>
   </section>
 
-  <section class="card"><h2>2 · Visual do menu</h2>
+  <section class="card pane" data-pane="bg"><h2>Fundo do menu</h2>
     <div class="row"><label>Fundo:</label>
       <select id="bgmode"><option value="default">Padrão (losangos azuis)</option><option value="custom">Minha imagem</option><option value="none">Sem fundo (cor lisa)</option></select>
       <button id="bgup">escolher imagem…</button><input type="file" id="bgfile" accept="image/*" hidden></div>
@@ -61,7 +79,10 @@ ul{margin:6px 0 0 18px;padding:0}
         <label><input type="checkbox" id="bgdither"> dither</label></div>
       <div class="spec">Fundo: até <b id="s_bc"></b> cores (+4 reservadas ao texto) · <b>padrão</b>: 8/16/32/64 px quadrado, repetido e animado · <b>tela inteira</b>: <b id="s_sw"></b>×<b id="s_sh"></b> px, máx. <b id="s_bt"></b> tiles únicos (tiles parecidos são fundidos automaticamente). Dica: use "Escurecer" para o texto continuar legível.</div>
     </div>
-    <div class="row" style="margin-top:12px"><label>Título</label><input type="text" id="t_title" maxlength="39" class="grow">
+  </section>
+
+  <section class="card pane" data-pane="text"><h2>Textos e cores</h2>
+    <div class="row"><label>Título</label><input type="text" id="t_title" maxlength="39" class="grow">
       <label>Aperte</label><input type="text" id="t_press" maxlength="39"></div>
     <div class="row"><label>Ajuda 1</label><input type="text" id="t_help1" maxlength="39" class="grow"><label>Ajuda 2</label><input type="text" id="t_help2" maxlength="39" class="grow"></div>
     <div class="row"><label>Rodapé</label><input type="text" id="t_footer" maxlength="39" class="grow"></div>
@@ -70,12 +91,12 @@ ul{margin:6px 0 0 18px;padding:0}
     <div class="mut">Só letras A–Z, números e pontuação básica (acentos são removidos).</div>
   </section>
 
-  <section class="card"><h2>3 · Música e sons</h2>
+  <section class="card pane" data-pane="audio"><h2>Música e sons</h2>
     <div id="audio"></div>
     <div class="mut">Formato: <b>.vgm / .vgz</b> (VGM do Mega Drive: YM2612 + SN76489). A música toca em loop no menu; o som de mover toca a cada troca de jogo e o de confirmar ao iniciar. Os "estilo 6-Pak" vêm da análise da ROM 6-Pak (direitos da Sega) — troque por VGMs seus se for distribuir.</div>
   </section>
 
-  <section class="card conv"><h2>Conversor de imagens</h2>
+  <section class="card conv pane" data-pane="conv"><h2>Conversor de imagens</h2>
     <div class="row"><select id="cvkind"><option value="cover">Capa (80×80)</option><option value="bg-pattern">Fundo — padrão repetido</option><option value="bg-full">Fundo — tela inteira 320×224</option></select>
       <select id="cvfit"><option value="crop">cortar</option><option value="fit">caber</option><option value="stretch">esticar</option></select>
       <label><input type="checkbox" id="cvdither"> dither</label><button id="cvbtn">escolher imagem…</button><input type="file" id="cvfile" accept="image/*" hidden></div>
@@ -91,7 +112,13 @@ ul{margin:6px 0 0 18px;padding:0}
     </div>
   </section>
 
-  <section class="card"><h2>4 · Gerar</h2>
+  <section class="card pane" data-pane="build"><h2>Cartucho e geração da ROM</h2>
+    <div class="row"><label for="cartsel"><b>Tamanho do cartucho:</b></label><select id="cartsel" class="grow"></select></div>
+    <div class="row"><div class="grow"><div class="bar"><div id="capbar2" style="width:0"></div></div></div><span id="captxt2" class="mut"></span></div>
+    <div id="cartmsg"></div>
+    <table class="carttab" id="carttab"></table>
+    <div class="mut" style="margin-top:6px">Um bloco = 512 KB. O primeiro bloco é do menu; o resto é dos jogos (máx. 4 MB por jogo). “Automático” gera só o necessário; um tamanho fixo preenche o resto com 0xFF, como um cartucho vazio. Capacidades dos EverDrive conforme informações públicas de fabricante/desenvolvedores — confira o manual do seu modelo.</div>
+    <h3 style="margin:16px 0 6px;font-size:14px">Gerar</h3>
     <div class="row"><button class="pri" id="build">Gerar ROM</button><span id="bstat" class="mut"></span></div>
     <div id="report"></div>
     <div class="row" id="dlrow" hidden><a class="btn" id="dl" href="/api/rom">⬇ Baixar ROM</a>
@@ -101,14 +128,16 @@ ul{margin:6px 0 0 18px;padding:0}
 
 <div class="side">
   <section class="card"><h2>Pré-visualização do menu</h2>
-    <img class="scr" id="screen" alt="preview">
-    <div class="row"><button id="prev">◀</button><span class="mut">jogo na seleção: <b id="selv">1</b></span><button id="next">▶</button>
-      <span class="mut grow" style="text-align:right">aproximação do que a ROM mostra</span></div>
+    <canvas id="screen" width="320" height="224"></canvas>
+    <div class="row"><button id="prev" title="direcional ESQUERDA (ou seta ←)">◀ esquerda</button><span class="mut">jogo: <b id="selv">1</b></span><button id="next" title="direcional DIREITA (ou seta →)">direita ▶</button>
+      <span class="mut grow" style="text-align:right">prévia animada (fundo rolando e cascata de capas, como na ROM)</span></div>
   </section>
 </div>
 </main>
 <script>
 const $=s=>document.querySelector(s); let S=null, sel=0, busy=0;
+function showTab(id){document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.pane!=id);
+  document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.tab==id));try{localStorage.setItem('mdms.tab',id)}catch(e){}}
 const api=async(path,opt={})=>{const r=await fetch(path,opt); if(!r.ok){let m='erro';try{m=(await r.json()).error}catch(e){} throw new Error(m)} return r};
 const post=async(path,body)=>{const r=await api(path,{method:'POST',body}); return r};
 // images come through api() (works with the local server and with the in-browser Python build)
@@ -121,13 +150,16 @@ function render(){
   const sp=S.spec;
   $('#s_cw').textContent=sp.cover_w;$('#s_ch').textContent=sp.cover_h;$('#s_cb').textContent=sp.cover_bytes;$('#s_fmt').textContent=sp.formats.map(x=>'.'+x).join(' ');
   $('#s_bc').textContent=sp.bg_colors;$('#s_sw').textContent=sp.screen_w;$('#s_sh').textContent=sp.screen_h;$('#s_bt').textContent=sp.bg_max_tiles;
-  $('#capbar').style.width=(100*S.blocks_used/S.blocks_max)+'%';
-  $('#captxt').textContent=S.blocks_used+' / '+S.blocks_max+' blocos de 512 KB ('+fmt(S.blocks_used*524288)+' de '+fmt(S.blocks_max*524288)+')';
+  { const c=S.cart, auto=c.mb=='auto', tot=S.blocks_max, pct=Math.min(100,100*S.blocks_used/tot);
+    const txt=auto?S.blocks_used+' blocos de jogos ('+fmt(S.blocks_used*524288)+') · '+(c.auto_suggest?'cabe num cartucho de '+c.auto_suggest+' MB':'não cabe nos cartuchos listados')
+                  :S.blocks_used+' / '+tot+' blocos de 512 KB ('+fmt(S.blocks_used*524288)+' de '+fmt(tot*524288)+')';
+    for(const k of ['','2']){$('#capbar'+k).style.width=pct+'%';$('#capbar'+k).style.background=S.blocks_used>tot?'var(--bad)':'var(--ok)';$('#captxt'+k).textContent=txt}
+  }
   $('#mirror').checked=S.mirror_small;
   const g=$('#games'); g.innerHTML='';
   if(!S.games.length) g.innerHTML='<div class="mut" style="padding:10px 0">Nenhum jogo ainda.</div>';
   S.games.forEach((x,i)=>{
-    const d=document.createElement('div'); d.className='game';
+    const d=document.createElement('div'); d.className='game'; d.dataset.idx=i;
     d.innerHTML=`<img data-src="/api/img/cover/${x.id}.png" title="capa atual (como aparece no Mega Drive)">
     <div><input type="text" value="${x.name.replace(/"/g,'&quot;')}" maxlength="35" style="width:100%" data-name="${x.id}">
       <div class="mut">${x.filename} · ${fmt(x.size)} · ${x.blocks} bloco(s) ${x.notes.map(n=>'<span class="warn">· '+n+'</span>').join('')}</div>
@@ -149,7 +181,7 @@ function render(){
     d.innerHTML=`<b style="width:140px">${names[k]}</b><select data-asrc="${k}"><option value="preset">${S.presets[k]}</option><option value="custom">Meu arquivo VGM</option><option value="none">Nenhum</option></select>
     <button class="sm" data-aup="${k}">escolher .vgm…</button>${k=='music'?`<label><input type="checkbox" data-aloop="1" ${v.loop?'checked':''}> repetir</label>`:''}
     <span class="mut">${v.source=='custom'?v.name:''}</span>`; a.appendChild(d); d.querySelector('select').value=v.source;}
-  setImg($('#screen'),'/api/img/screen.png?sel='+sel);document.querySelectorAll('img[data-src]').forEach(im=>setImg(im,im.dataset.src));$('#selv').textContent=(S.games.length? (sel%S.games.length)+1:0);
+  document.querySelectorAll('img[data-src]').forEach(im=>setImg(im,im.dataset.src));renderCart();PV.refresh();$('#gcnt').textContent=S.games.length;
   if(S.report) showReport(S.report); $('#dlrow').hidden=!S.has_rom;
 }
 function showReport(r){
@@ -162,7 +194,11 @@ function pick(accept,cb,multi){const i=document.createElement('input');i.type='f
 async function addRoms(files){for(const f of files){try{await post('/api/game?filename='+encodeURIComponent(f.name),f)}catch(e){alert(f.name+': '+e.message)}} await load()}
 document.addEventListener('click',async e=>{
   const t=e.target; try{
-  if(t.id=='dl'){e.preventDefault();await saveAs('/api/rom','rom.bin')}
+  const cr=t.closest&&t.closest('tr[data-cart]'),gr=t.closest&&t.closest('.game');
+  if(cr){S=await (await post('/api/settings',JSON.stringify({cart_mb:cr.dataset.cart}))).json();render()}
+  else if(gr&&gr.dataset.idx!==undefined&&!['INPUT','BUTTON','SELECT','LABEL','A'].includes(t.tagName)) PV.jump(+gr.dataset.idx);
+  else if(t.closest&&t.closest('#tabbar button')) showTab(t.closest('#tabbar button').dataset.tab);
+  else if(t.id=='dl'){e.preventDefault();await saveAs('/api/rom','rom.bin')}
   else if(t.id=='addrom') $('#romfile').click();
   else if(t.dataset.cov) pick('image/*',async fs=>{const id=t.dataset.cov;const m=t.parentElement.querySelector('select').value;const d=t.parentElement.querySelector('input').checked?1:0;S=await (await post(`/api/game/${id}/cover?mode=${m}&dither=${d}`,fs[0])).json();render()});
   else if(t.dataset.covx){S=await (await post(`/api/game/${t.dataset.covx}/cover_clear`)).json();render()}
@@ -170,7 +206,7 @@ document.addEventListener('click',async e=>{
   else if(t.dataset.mv){const [id,d]=t.dataset.mv.split('|');S=await (await post(`/api/game/${id}/move?d=${d}`)).json();render()}
   else if(t.id=='bgup') $('#bgfile').click();
   else if(t.dataset.aup) pick('.vgm,.vgz',async fs=>{const k=t.dataset.aup;try{S=await (await post(`/api/audio/${k}?source=custom&filename=${encodeURIComponent(fs[0].name)}`,fs[0])).json();render()}catch(e){alert(e.message)}});
-  else if(t.id=='prev'){sel=Math.max(0,sel-1);render()} else if(t.id=='next'){sel++;render()}
+  else if(t.id=='prev') PV.move(1); else if(t.id=='next') PV.move(0);
   else if(t.id=='cvbtn') $('#cvfile').click();
   else if(t.id=='cvsave'){const r=await (await api('/api/save_file?path='+encodeURIComponent($('#cvpath').value)+'&name='+encodeURIComponent(cvName()),{method:'POST',body:CV.blob})).json();$('#cvmsg').textContent='Salvo em '+r.saved}
   else if(t.id=='cvapply'){const id=$('#cvgame').value;if(id===''){alert('Adicione um jogo primeiro.');return}
@@ -188,6 +224,7 @@ document.addEventListener('change',async e=>{const t=e.target;try{
   else if(t.dataset.covmode||t.dataset.covd){const id=t.dataset.covmode||t.dataset.covd;const row=t.closest('.row');const m=row.querySelector('select').value;const d=row.querySelector('input').checked?1:0;S=await (await post(`/api/game/${id}/cover?mode=${m}&dither=${d}`)).json();render()}
   else if(t.dataset.asrc){const k=t.dataset.asrc;if(t.value=='custom'){pick('.vgm,.vgz',async fs=>{S=await (await post(`/api/audio/${k}?source=custom&filename=${encodeURIComponent(fs[0].name)}`,fs[0])).json();render()});}else{S=await (await post(`/api/audio/${k}?source=${t.value}`)).json();render()}}
   else if(t.dataset.aloop){S=await (await post(`/api/audio/music?loop=${t.checked?1:0}`)).json();render()}
+  else if(t.id=='cartsel'){S=await (await post('/api/settings',JSON.stringify({cart_mb:t.value}))).json();render()}
   else if(t.id=='mirror'){S=await (await post('/api/settings',JSON.stringify({mirror_small:t.checked}))).json();render()}
   else if(t.id=='bgfile'){const q=bgq();S=await (await post('/api/bg?'+q,t.files[0])).json();render()}
   else if(t.id=='bgmode'){S=await (await post('/api/bg?bg_mode='+t.value)).json();if(t.value=='custom'&&!S.bg_has_image)$('#bgfile').click();render()}
@@ -209,6 +246,70 @@ async function cvRun(){
   CV.blob=await r.blob();const im=$('#cvimg');im.hidden=false;im.src=URL.createObjectURL(CV.blob);im.style.width=(k=='cover'?240:480)+'px';
   $('#cvdl').href=im.src;cvKindUI();cvFillGames();$('#cvact').hidden=false;$('#cvmsg').textContent=''}
 function bgq(){return `mode=${$('#bgtype').value}&size=${$('#bgsize').value}&fit=${$('#bgfit').value}&dim=${$('#dim').value/100}&scroll_x=${$('#sx').value||0}&scroll_y=${$('#sy').value||0}&dither=${$('#bgdither').checked?1:0}`}
+function renderCart(){
+  const c=S.cart, sel=$('#cartsel'), fit=mb=>c.fits.includes(mb);
+  if(sel.options.length!=c.sizes.length+1) sel.innerHTML='<option value="auto">Automático (só o necessário)</option>'+c.sizes.map(x=>`<option value="${x.mb}">${x.label}</option>`).join('');
+  sel.value=String(c.mb);
+  let h=`<tr data-cart="auto" class="${c.mb=='auto'?'on':''}"><td><b>Automático</b><small>só o necessário</small></td><td class="${c.auto_suggest?'yes':'no'}">${c.auto_suggest?'≈ '+(Math.max(S.blocks_used,0)+1)*0.5+' MB':'—'}</td><td class="mut">Gera o menor arquivo possível (sem preenchimento). Cabe em: ${c.fits.length?c.fits.map(x=>x+' MB').join(', '):'nenhum tamanho da lista'}.</td></tr>`;
+  c.sizes.forEach(x=>{h+=`<tr data-cart="${x.mb}" class="${String(c.mb)==String(x.mb)?'on':''}"><td><b>${x.label}</b></td><td class="${fit(x.mb)?'yes':'no'}">${fit(x.mb)?'✓ cabe':'✗ não cabe'}</td><td class="mut">${x.note}</td></tr>`});
+  $('#carttab').innerHTML=h;
+  const bad=c.mb!='auto'&&!fit(+c.mb);
+  $('#cartmsg').innerHTML=bad?'<div class="err">Os jogos adicionados ('+S.blocks_used+' blocos) não cabem neste cartucho. Remova jogos ou escolha um tamanho maior.</div>':'';
+}
+
+/* ---- animated preview: same cascade as the ROM menu (menu.c), composed from layers served by the backend ---- */
+const PV=(()=>{
+  const cv=$('#screen'),ctx=cv.getContext('2d'),FPS=60;
+  const XSLOT=[4,15,26],ORD=[[[2,1,0],[2,1,-1]],[[0,1,2],[1,2,-1]]],EXITC=[40,-10],ENTERC=[-10,40],VARIANT=[0,1,1,0],CNT3=[3,2,2,3],STAG=7;
+  let L={bg:null,bgi:{mode:'none',sx:0,sy:0},ui:null,info:null,infoSel:-1,cov:{}},keys={},cur=0,anim=null,pend=-1,bgx=0,bgy=0,tPrev=0;
+  const G=()=>S?S.games:[];
+  const img=async p=>{const r=await api(p);return {bmp:await createImageBitmap(await r.blob()),h:r.headers}};
+  async function refresh(){
+    if(!S)return; const g=G(),n=g.length; if(cur>=n)cur=Math.max(0,n-1);
+    const kBg=JSON.stringify([S.bg_ver,S.bg_mode,S.bg,S.bg_has_image]),kUi=JSON.stringify([S.text,S.colors,n>0]),mySel=cur;
+    const kInfo=JSON.stringify([S.colors,cur,n,g[cur]&&g[cur].name]),jobs=[];
+    if(keys.bg!==kBg){keys.bg=kBg;jobs.push(img('/api/img/bg.png').then(r=>{L.bg=r.bmp;try{L.bgi=JSON.parse(r.h.get('X-Bg'))}catch(e){}}))}
+    if(keys.ui!==kUi){keys.ui=kUi;jobs.push(img('/api/img/ui.png').then(r=>{L.ui=r.bmp}))}
+    if(keys.info!==kInfo){keys.info=kInfo;jobs.push(img('/api/img/info.png?sel='+cur).then(r=>{L.info=r.bmp;L.infoSel=mySel}))}
+    g.forEach((x,i)=>{const k=[x.id,x.has_cover,x.cover_mode,x.cover_dither,x.name,i].join('|');
+      if(keys['c'+x.id]!==k){keys['c'+x.id]=k;jobs.push(img('/api/img/cover/'+x.id+'.png').then(r=>{L.cov[x.id]=r.bmp}))}});
+    await Promise.all(jobs.map(j=>j.catch(()=>{ }))); $('#selv').textContent=n?cur+1:0;
+  }
+  function begin(d){
+    const n=G().length,old=cur,k=Math.min(n,3),v=VARIANT[k],cnt=CNT3[k],nsel=d==0?(old+n-1)%n:(old+1)%n,m=[];
+    const gOf=s=>(old+(s==0?n-1:s==2?1:0))%n;
+    for(let i=0;i<cnt;i++){const slot=ORD[d][v][i];m.push({gi:gOf(slot),from:XSLOT[slot],to:i==0?EXITC[d]:XSLOT[ORD[d][v][i-1]],start:i*STAG})}
+    const ts=ORD[d][v][cnt-1],steps0=Math.abs(m[0].to-m[0].from),start=Math.max(cnt*STAG,steps0+3);
+    const gin=(ts==0?nsel+n-1:ts==2?nsel+1:nsel)%n;
+    m.push({gi:gin,from:ENTERC[d],to:XSLOT[ts],start});
+    anim={t0:performance.now(),m,mend:start+Math.abs(XSLOT[ts]-ENTERC[d]),nsel};
+  }
+  function move(d){if(G().length<2)return; if(anim){pend=d;return} begin(d)}
+  function jump(i){if(i<0||i>=G().length)return;anim=null;pend=-1;cur=i;refresh()}
+  function draw(now){
+    let f=(now-tPrev)*FPS/1000; tPrev=now; if(!(f>0)||f>5) f=1;
+    bgx+=L.bgi.sx*f; bgy+=L.bgi.sy*f;
+    ctx.imageSmoothingEnabled=false; ctx.fillStyle='#000'; ctx.fillRect(0,0,320,224);
+    if(L.bg&&L.bgi.mode=='full') ctx.drawImage(L.bg,0,0);
+    else if(L.bg&&L.bgi.mode=='pattern'){const w=L.bg.width,h=L.bg.height,ox=((Math.floor(bgx/16)%w)+w)%w,oy=((Math.floor(bgy/16)%h)+h)%h;
+      for(let y=-oy;y<224;y+=h)for(let x=-ox;x<320;x+=w)ctx.drawImage(L.bg,x,y)}
+    const g=G(),n=g.length,put=(gi,col)=>{const b=g[gi]&&L.cov[g[gi].id];if(b)ctx.drawImage(b,col*8,64,80,80)};
+    if(!anim){if(n>=3)put((cur+n-1)%n,XSLOT[0]); if(n>=1)put(cur,XSLOT[1]); if(n>=2)put((cur+1)%n,XSLOT[2])}
+    else{
+      const st=Math.floor((now-anim.t0)*FPS/1000);
+      for(const m of anim.m){let e=Math.max(0,st-m.start),steps=Math.abs(m.to-m.from);if(e>steps)e=steps;put(m.gi,m.from+(m.to<m.from?-e:e))}
+      if(st>=anim.mend){cur=anim.nsel;anim=null;refresh().then(()=>{if(pend>=0){const d=pend;pend=-1;move(d)}})}
+    }
+    if(L.ui)ctx.drawImage(L.ui,0,0);
+    if(!anim&&L.info&&L.infoSel===cur)ctx.drawImage(L.info,0,0);
+    requestAnimationFrame(draw);
+  }
+  document.addEventListener('keydown',e=>{const t=document.activeElement&&document.activeElement.tagName;if(['INPUT','TEXTAREA','SELECT'].includes(t))return;
+    if(e.key=='ArrowRight'||e.key=='ArrowDown'){move(0);e.preventDefault()}else if(e.key=='ArrowLeft'||e.key=='ArrowUp'){move(1);e.preventDefault()}});
+  requestAnimationFrame(t=>{tPrev=t;draw(t)});
+  return {refresh,move,jump,get state(){return {cur,anim:!!anim}}};
+})();
+try{showTab(localStorage.getItem('mdms.tab')||'games')}catch(e){showTab('games')}
 if(!window.MDMS_WEB)setInterval(()=>fetch('/api/ping').catch(()=>{}),5000);load();
 </script>
 </body>

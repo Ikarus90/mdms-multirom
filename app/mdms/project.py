@@ -30,6 +30,7 @@ class Project:
         self.audio = {k: dict(source='preset' if os.path.exists(preset_path(k)) else 'none', name=PRESETS[k][1], data=None) for k in PRESETS}
         self.audio['music']['loop'] = True
         self.mirror_small = True
+        self.cart_mb = None               # None = automatic (just what is needed)
         self._next = 1
 
     # ---- games
@@ -75,7 +76,7 @@ class Project:
             return dict(data=data, loop=a.get('loop', True)) if k == 'music' else data
         return dict(games=[dict(name=g['name'], rom=g['rom'], cover=g['cover']) for g in self.games],
                     text=self.text, colors=self.colors, bg=bg, music=aud('music'), sfx_move=aud('move'),
-                    sfx_confirm=aud('confirm'), mirror_small=self.mirror_small)
+                    sfx_confirm=aud('confirm'), mirror_small=self.mirror_small, cart_mb=self.cart_mb)
 
     def build(self):
         return builder.build_rom(self.to_build())

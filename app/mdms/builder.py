@@ -5,12 +5,39 @@ from . import gfx, vgmconv
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BLOCK = 0x80000
-MAX_BLOCKS = 13                    # same limit as the original KRIKzz tool (6.5 MB of games)
+MAX_CART_BLOCKS = 64               # SSF mapper: 6-bit bank number x 512 KB = 32 MB (block 0 is the menu)
 MAX_GAME_BLOCKS = 8                # one game must fit in the 8 mapper windows (4 MB)
 CFG_ADDR = 0x8000
 CFG_SIZE = 272
 GAME_SIZE = 48
 MAX_NAME = 35
+
+# Cartridge (output ROM) sizes: (MB, label, note). Block 0 holds the menu, the rest is for games.
+CART_SIZES = [
+    (1, '1 MB (8 Mbit)', 'Cartucho original pequeno'),
+    (2, '2 MB (16 Mbit)', 'Cartucho original médio'),
+    (4, '4 MB (32 Mbit)', 'Maior cartucho original (limite do mapa do Mega Drive); aceito por praticamente todo flash cart'),
+    (7, '7 MB (56 Mbit)', 'Limite do Mega EverDrive X3 / X5'),
+    (15, '15 MB (120 Mbit)', 'Mega EverDrive X7 / Pro (capacidade divulgada pelos fabricantes e desenvolvedores)'),
+    (32, '32 MB (256 Mbit)', 'Máximo do mapper SSF; só emuladores e cartuchos com suporte estendido'),
+]
+
+
+def cart_blocks(cart_mb):
+    """Capacity in 512 KB blocks for a chosen cartridge size (None = automatic = SSF maximum)."""
+    return MAX_CART_BLOCKS if not cart_mb else int(cart_mb) * 2
+
+
+def max_game_blocks(cart_mb):
+    return cart_blocks(cart_mb) - 1
+
+
+def smallest_cart(blocks_used):
+    """Smallest standard cartridge size (MB) that holds that many game blocks, or None."""
+    for mb, _, _ in CART_SIZES:
+        if blocks_used <= mb * 2 - 1: return mb
+    return None
+
 
 DEFAULT_COLORS = dict(text='#FFFFFF', accent='#FFDB00', pulse1='#FFFFFF', pulse2='#FFB600', shadow='#000000')
 DEFAULT_TEXT = dict(title='SELECT YOUR GAME', press='PRESS START', help1='LEFT/RIGHT: CHOOSE',
@@ -175,6 +202,8 @@ def build_rom(proj):
     menu = bytearray(open(data_path('menu.bin'), 'rb').read())
     games = proj.get('games', [])
     if not games: W.append('Nenhum jogo adicionado.')
+    cart_mb = proj.get('cart_mb') or None
+    maxb = max_game_blocks(cart_mb)
     # ---- place games
     blocks_used = 0
     placed = []
@@ -184,10 +213,14 @@ def build_rom(proj):
         nb = -(-len(rom) // BLOCK)
         if nb > MAX_GAME_BLOCKS:
             raise ValueError('"%s" tem %.1f MB; o limite por jogo é 4 MB (8 janelas de 512 KB do mapper SSF).' % (g.get('name'), len(rom) / 1048576))
-        if blocks_used + nb > MAX_BLOCKS:
-            raise ValueError('Espaço esgotado: %d blocos de 512 KB usados + %d de "%s" > %d. Remova jogos.' % (blocks_used, nb, g.get('name'), MAX_BLOCKS))
+        if blocks_used + nb > maxb:
+            raise ValueError('Espaço esgotado no cartucho%s: %d blocos de 512 KB usados + %d de "%s" > %d. Remova jogos ou escolha um cartucho maior.' % (
+                ' de %d MB' % cart_mb if cart_mb else '', blocks_used, nb, g.get('name'), maxb))
         placed.append((rom, blocks_used + 1, nb)); blocks_used += nb
     total = (1 + blocks_used) * BLOCK
+    if cart_mb: total = cart_blocks(cart_mb) * BLOCK                      # fixed cartridge size: pad the rest
+    if total > 4 * 1048576: W.append('ROM de %.1f MB: acima de 4 MB só funciona com o mapper SSF (Mega EverDrive X3/X5/X7/Pro, BlastEm...).' % (total / 1048576))
+    if total > 7 * 1048576: W.append('ROM acima de 7 MB: não roda em Mega EverDrive X3/X5 (limite de 7 MB).')
     # ---- assets area
     pk = Packer(CFG_ADDR + CFG_SIZE)
     uit = ui_tiles(); ui_addr = pk.add(uit)
@@ -263,6 +296,7 @@ def build_rom(proj):
     block0[CFG_ADDR + CFG_SIZE:CFG_ADDR + CFG_SIZE + len(pk.buf)] = pk.buf
     report['menu_assets_bytes'] = len(pk.buf)
     rom = bytearray(total)
+    if cart_mb: rom[(1 + blocks_used) * BLOCK:] = b'\xff' * (total - (1 + blocks_used) * BLOCK)   # empty flash reads 0xFF
     rom[:BLOCK] = block0
     for g, (data, start, nb) in zip(games, placed):
         span = nb * BLOCK
@@ -273,5 +307,5 @@ def build_rom(proj):
     # checksum of the menu block (words from 0x200)
     s = sum(struct.unpack('>%dH' % ((BLOCK - 0x200) // 2), bytes(rom[0x200:BLOCK]))) & 0xFFFF
     rom[0x18E:0x190] = struct.pack('>H', s)
-    report['total_bytes'] = total; report['blocks_used'] = blocks_used; report['blocks_max'] = MAX_BLOCKS
+    report['total_bytes'] = total; report['blocks_used'] = blocks_used; report['blocks_max'] = maxb; report['cart_mb'] = cart_mb
     return bytes(rom), report

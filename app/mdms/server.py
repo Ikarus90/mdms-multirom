@@ -23,6 +23,18 @@ def img_bytes(im, fmt='PNG'):
     b = io.BytesIO(); im.save(b, fmt); return b.getvalue()
 
 
+BG_VER = [0]
+
+
+def cart_info():
+    used = P.blocks_used()
+    fits = [mb for mb, _, _ in builder.CART_SIZES if used <= mb * 2 - 1]
+    eff = P.cart_mb or builder.smallest_cart(used)
+    return dict(mb=P.cart_mb or 'auto', auto_suggest=builder.smallest_cart(used), fits=fits,
+                blocks_max=(builder.max_game_blocks(eff) if eff else builder.MAX_CART_BLOCKS - 1),
+                sizes=[dict(mb=mb, label=l, note=n) for mb, l, n in builder.CART_SIZES])
+
+
 def state():
     gl = []
     for g in P.games:
@@ -30,7 +42,7 @@ def state():
                        notes=g['notes'], has_cover=bool(g['cover'] and g['cover'].get('image') is not None),
                        cover_mode=(g['cover'] or {}).get('mode', 'crop'), cover_dither=(g['cover'] or {}).get('dither', False)))
     a = {k: dict(source=v['source'], name=v['name'], loop=v.get('loop', True)) for k, v in P.audio.items()}
-    return dict(games=gl, blocks_used=P.blocks_used(), blocks_max=builder.MAX_BLOCKS, text=P.text, colors=P.colors,
+    return dict(games=gl, blocks_used=P.blocks_used(), blocks_max=cart_info()['blocks_max'], cart=cart_info(), bg_ver=BG_VER[0], text=P.text, colors=P.colors,
                 bg_mode=P.bg_mode, bg={k: v for k, v in P.bg.items() if k != 'image'}, bg_has_image=P.bg.get('image') is not None,
                 audio=a, mirror_small=P.mirror_small, presets={k: v[1] for k, v in PRESETS.items()},
                 spec=dict(cover_w=gfx.COVER_W, cover_h=gfx.COVER_H, cover_colors=15, screen_w=gfx.SCREEN_W, screen_h=gfx.SCREEN_H,
@@ -77,6 +89,7 @@ class Router:
             elif act == 'cover_clear': g['cover'] = None
             return self._send(200, state())
         if p == '/api/bg' and m == 'POST':
+            BG_VER[0] += 1
             data = self._body()
             b = P.bg
             if data: b['image'] = open_image(data); P.bg_mode = 'custom'
@@ -108,11 +121,20 @@ class Router:
             for k, v in (d.get('colors') or {}).items():
                 if k in P.colors: P.colors[k] = v
             if 'mirror_small' in d: P.mirror_small = bool(d['mirror_small'])
+            if 'cart_mb' in d:
+                c = d['cart_mb']; c = None if c in (None, '', 'auto') else int(c)
+                if c is not None and c not in [x[0] for x in builder.CART_SIZES]: raise ValueError('tamanho de cartucho inválido')
+                P.cart_mb = c
             return self._send(200, state())
         if m == 'GET' and p.startswith('/api/img/'):
             what = parts[2]
             if what == 'screen.png':
                 return self._send(200, img_bytes(preview.render(P, int(q.get('sel', 0))).resize((640, 448), Image.NEAREST)), 'image/png')
+            if what == 'bg.png':
+                im, info = preview.bg_layer(P)
+                return self._send(200, img_bytes(im), 'image/png', {'X-Bg': json.dumps(info)})
+            if what == 'ui.png': return self._send(200, img_bytes(preview.ui_layer(P)), 'image/png')
+            if what == 'info.png': return self._send(200, img_bytes(preview.info_layer(P, int(q.get('sel', 0)))), 'image/png')
             if what.startswith('cover'):
                 g = P.game(int(parts[3].split('.')[0]))
                 return self._send(200, img_bytes(P.cover_preview(g).resize((160, 160), Image.NEAREST)), 'image/png')
