@@ -7,6 +7,14 @@
   document.documentElement.classList.add('web');
   const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
   const origFetch = window.fetch.bind(window);
+  // se a página em cache for antiga, recarrega uma vez para pegar a versão nova
+  origFetch('version.txt?t=' + Date.now(), {cache: 'no-store'}).then(r => r.ok ? r.text() : '').then(v => {
+    v = (v || '').trim();
+    if (v && window.MDMS_VER && v !== String(window.MDMS_VER)) {
+      let done = ''; try { done = sessionStorage.getItem('mdms_reload'); } catch (e) {}
+      if (done !== v) { try { sessionStorage.setItem('mdms_reload', v); } catch (e) {} location.reload(); }
+    }
+  }).catch(() => {});
   const STEPS = ['Baixando o motor Python', 'Baixando Pillow e numpy', 'Carregando o código do MDMS', 'Testando (imagens, ROM e prévia)'];
   let ready = null, handler = null, ui = null, t0 = Date.now();
   const log = (...a) => { try { console.log('[MDMS]', ...a); } catch (e) {} };
