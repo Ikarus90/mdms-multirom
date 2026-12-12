@@ -6,7 +6,9 @@ out = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, '
 os.makedirs(out, exist_ok=True)
 
 html = open(os.path.join(ROOT, 'app', 'mdms', 'static', 'index.html'), encoding='utf-8').read()
-html = html.replace('</head>', '<script src="web.js"></script>\n</head>', 1)
+import time
+ver = str(int(time.time()))
+html = html.replace('</head>', '<script>window.MDMS_VER="%s"</script>\n<script src="web.js?v=%s"></script>\n</head>' % (ver, ver), 1)
 note = ('<div style="background:#1c2330;color:#cfd6e4;font:13px system-ui,sans-serif;padding:6px 14px;text-align:center">'
         'Versão no navegador: seus jogos e imagens ficam no seu computador, nada é enviado a nenhum servidor. '
         '<a style="color:#8fb4ff" href="https://github.com/Ikarus90/mdms-multirom">código-fonte</a></div>')

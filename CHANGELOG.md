@@ -17,3 +17,8 @@
 * Rolagem de fundo corrigida (hscroll por célula tem passo de 32 bytes).
 ## 1–2
 * Primeira versão: GUI AppImage, menu em C, capas 80×80, fundo, música VGM, sons, conversor.
+
+## 6.1 (web: tela de carregamento)
+- Versão web: tela de carregamento bloqueante; o programa só abre depois de baixar o motor, carregar o código e passar num autoteste (imagens, ROM e prévia).
+- Corrigido: a interceptação de `fetch` quebrava os downloads do próprio Pyodide (chamados com objeto URL), travando em "Carregando motor Python".
+- Mensagem de erro com a etapa que falhou e botão "Tentar de novo"; cache-busting de `web.js` e `mdms.zip`.
